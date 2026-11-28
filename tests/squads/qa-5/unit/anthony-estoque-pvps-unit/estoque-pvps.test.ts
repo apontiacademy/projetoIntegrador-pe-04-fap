@@ -95,5 +95,154 @@ describe('consumeStockPVPS - Baixa de estoque por PVPS', () => {
     expect(resultado.totalConsumed).toBe(15);
     expect(resultado.remainingShortage).toBe(0);
   });
+
+  
+  it('CT04 - consome todo o saldo e informa a falta quando o pedido é maior que o estoque', () => {
+    // Dado: saldo total de 15 (L2 = 5, L1 = 10)
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 10, expirationDate: '2026-12-20' }),
+      criarLote({ id: 'L2', quantity: 5, expirationDate: '2026-12-05' }),
+    ];
+
+    // Quando: peço 16 (1 a mais do que existe — logo acima do limite)
+    const resultado = consumeStockPVPS(lotes, 16);
+
+    // Então: entrega tudo o que tem (15) e aponta a falta de 1
+    expect(resultado.updatedBatches.map((l) => l.quantity)).toEqual([0, 0]);
+    expect(resultado.totalConsumed).toBe(15);
+    expect(resultado.remainingShortage).toBe(1);
+  });
+
+  
+  it('CT05 - respeita o PVPS com três lotes cadastrados fora de ordem', () => {
+    // Dado: cadastro na ordem A, B, C — mas a validade é B, C, A
+    const lotes = [
+      criarLote({ id: 'LA', quantity: 4, expirationDate: '2026-12-30' }),
+      criarLote({ id: 'LB', quantity: 4, expirationDate: '2026-12-01' }),
+      criarLote({ id: 'LC', quantity: 4, expirationDate: '2026-12-15' }),
+    ];
+
+    // Quando: dou baixa de 10 (4 do LB + 4 do LC + 2 do LA)
+    const resultado = consumeStockPVPS(lotes, 10);
+
+    // Então: consome na ordem de validade (LB, LC, LA) e sobram 2 no LA
+    expect(resultado.consumedBatches.map((c) => c.batchId)).toEqual(['LB', 'LC', 'LA']);
+    expect(resultado.consumedBatches.map((c) => c.quantityConsumed)).toEqual([4, 4, 2]);
+    expect(buscarLote(resultado.updatedBatches, 'LA').quantity).toBe(2);
+  });
+
+  it('CT06 - ignora lote sem saldo e consome o próximo', () => {
+    // Dado: L1 vence antes, mas já está zerado
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 0, expirationDate: '2026-12-01', status: 'esgotado' }),
+      criarLote({ id: 'L2', quantity: 10, expirationDate: '2026-12-10' }),
+    ];
+
+    // Quando: dou baixa de 4
+    const resultado = consumeStockPVPS(lotes, 4);
+
+    // Então: só L2 é consumido; L1 não aparece na baixa
+    expect(resultado.consumedBatches.map((c) => c.batchId)).toEqual(['L2']);
+    expect(buscarLote(resultado.updatedBatches, 'L2').quantity).toBe(6);
+    expect(buscarLote(resultado.updatedBatches, 'L1').status).toBe('esgotado');
+  });
+
+  it.each([
+    { caso: 'CT07', quantidade: 0 },
+    { caso: 'CT08', quantidade: -5 },
+  ])('$caso - não baixa nada quando a quantidade é $quantidade', ({ quantidade }) => {
+    // Dado: saldo total de 15 (L2 = 5, L1 = 10)
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 10, expirationDate: '2026-12-20' }),
+      criarLote({ id: 'L2', quantity: 5, expirationDate: '2026-12-05' }),
+    ];
+
+    // Quando: peço uma quantidade inválida
+    const resultado = consumeStockPVPS(lotes, quantidade);
+
+    // Então: nenhum lote muda e nada é consumido
+    expect(buscarLote(resultado.updatedBatches, 'L2').quantity).toBe(5);
+    expect(buscarLote(resultado.updatedBatches, 'L1').quantity).toBe(10);
+    expect(resultado.consumedBatches).toEqual([]);
+    expect(resultado.totalConsumed).toBe(0);
+    expect(resultado.remainingShortage).toBe(0);
+  });
+
+  it('CT09 - informa a falta total quando o insumo não tem lotes', () => {
+    // Quando: peço 7 de um insumo sem nenhum lote
+    const resultado = consumeStockPVPS([], 7);
+
+    // Então: nada é entregue e falta tudo
+    expect(resultado.updatedBatches).toEqual([]);
+    expect(resultado.consumedBatches).toEqual([]);
+    expect(resultado.totalConsumed).toBe(0);
+    expect(resultado.remainingShortage).toBe(7);
+  });
+
+  
+  it('CT10 - no empate de validade mantém a ordem de cadastro (comportamento atual, ver D2)', () => {
+    // Dado: mesma validade; L1 cadastrado primeiro, mas L2 recebido antes
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 5, receivedDate: '2026-11-10', expirationDate: '2026-12-10' }),
+      criarLote({ id: 'L2', quantity: 5, receivedDate: '2026-11-01', expirationDate: '2026-12-10' }),
+    ];
+
+    // Quando: dou baixa de 3
+    const resultado = consumeStockPVPS(lotes, 3);
+
+    // Então: sai o L1 (ordem de cadastro); a data de recebimento não desempata
+    expect(resultado.consumedBatches.map((c) => c.batchId)).toEqual(['L1']);
+    expect(buscarLote(resultado.updatedBatches, 'L1').quantity).toBe(2);
+    expect(buscarLote(resultado.updatedBatches, 'L2').quantity).toBe(5);
+  });
+
+  it('CT11 - consome o lote vencido antes do válido (comportamento atual, ver D1)', () => {
+    // Dado: um lote já vencido (01/11/2026) e um válido (20/12/2026)
+    const lotes = [
+      criarLote({ id: 'L-VALIDO', quantity: 10, expirationDate: '2026-12-20' }),
+      criarLote({ id: 'L-VENCIDO', quantity: 5, expirationDate: '2026-11-01' }),
+    ];
+
+    // Quando: dou baixa de 3
+    const resultado = consumeStockPVPS(lotes, 3);
+
+    // Então: o vencido sai primeiro — a função não recebe a data de hoje
+    expect(resultado.consumedBatches.map((c) => c.batchId)).toEqual(['L-VENCIDO']);
+    expect(buscarLote(resultado.updatedBatches, 'L-VENCIDO').quantity).toBe(2);
+    expect(buscarLote(resultado.updatedBatches, 'L-VALIDO').quantity).toBe(10);
+  });
+
+  it('CT12 - arredonda decimais sem deixar saldo fantasma (0,1 + 0,2 = 0,3)', () => {
+    // Dado: lotes de 0,1 kg e 0,2 kg
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 0.1, expirationDate: '2026-12-01' }),
+      criarLote({ id: 'L2', quantity: 0.2, expirationDate: '2026-12-10' }),
+    ];
+
+    // Quando: dou baixa de 0,3 kg
+    const resultado = consumeStockPVPS(lotes, 0.3);
+
+    // Então: os dois lotes zeram de verdade, sem resíduo de ponto flutuante
+    expect(resultado.updatedBatches.map((l) => l.quantity)).toEqual([0, 0]);
+    expect(resultado.updatedBatches.map((l) => l.status)).toEqual(['esgotado', 'esgotado']);
+    expect(resultado.totalConsumed).toBe(0.3);
+    expect(resultado.remainingShortage).toBe(0);
+  });
+
+  it('CT13 - não altera a lista de lotes recebida (função pura)', () => {
+    // Dado: lotes fora de ordem e uma cópia profunda do estado inicial
+    const lotes = [
+      criarLote({ id: 'L1', quantity: 10, expirationDate: '2026-12-20' }),
+      criarLote({ id: 'L2', quantity: 5, expirationDate: '2026-12-05' }),
+    ];
+    const copiaAntes = structuredClone(lotes);
+
+    // Quando: dou baixa de 8
+    consumeStockPVPS(lotes, 8);
+
+    // Então: a lista original continua igual (mesma ordem e mesmas quantidades)
+    expect(lotes).toEqual(copiaAntes);
+  });
+  
   
 });
