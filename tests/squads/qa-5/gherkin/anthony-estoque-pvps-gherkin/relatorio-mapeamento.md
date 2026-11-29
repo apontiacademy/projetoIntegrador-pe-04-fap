@@ -52,13 +52,13 @@ Campo "Tipo de Operação" com três opções:
 | Entrada / Reposição Avulsa | Saldo + quantidade | Nenhum lote é criado |
 | Balanço Físico (Definir Saldo) | Saldo = quantidade informada | Nenhum lote é alterado |
 
-Quantidade mínima de 0,1. O botão "Registrar no Kardex" grava a movimentação.
+Quantidade mínima de 0,1 nas três operações, inclusive no balanço (ver D7). O botão "Registrar no Kardex" grava a movimentação.
 
 ### 3.4 Kardex
 
 Filtro por tipo de movimentação: Entradas (NF-e), Saídas / Cozinha e Ajustes / Balanço.
 
-Cada movimentação registra: insumo, lote(s), marca(s), tipo, quantidade, custo, saldo anterior, saldo novo, motivo, documento, data/hora e operador. Na saída, o documento é `REQ-COZINHA`. No balanço, é `AJUSTE-INV`.
+Cada movimentação registra: insumo, lote(s), marca(s), tipo, quantidade, custo, saldo anterior, saldo novo, motivo, documento, data/hora e operador. Na saída, o documento é `REQ-COZINHA`. Na entrada avulsa e no balanço, é `AJUSTE-INV`.
 
 ## 4. Fluxos mapeados
 
@@ -125,7 +125,7 @@ Isso explica a observação do relatório do Integrante 3: Peito de Frango, Alca
 | L-89410 | Natto Alimentos | 120 kg | R$ 18,50 | 2026-10-12 |
 | L-89412 | Aurora Alimentos | 300 kg | R$ 20,32 | 2026-10-18 |
 
-Os dois lotes estão vencidos em 27/11/2026. O insumo é usado nos cenários de lote vencido (D1) e de balanço (D5).
+Os dois lotes estão vencidos em 27/11/2026. O insumo é usado nos cenários de lote vencido (D1) e de movimentações manuais (D5 e D7).
 
 ### Arroz Parboilizado Tipo 1
 
@@ -168,8 +168,10 @@ Os lotes estão dentro da validade. O insumo é usado nos cenários de PVPS e de
 | D2 | No empate de validade vale a ordem de cadastro. Deveria sair primeiro o lote recebido antes? | Dúvida | `@D2` |
 | D3 | A validade padrão do formulário de entrada é fixa (2026-11-20), já está vencida e o campo não tem data mínima. A entrada de lote vencido deveria ser bloqueada ou alertada? | Dúvida | `@D3` |
 | D4 | Na saída maior que o saldo, o Kardex registra a quantidade pedida (ex.: 16 com apenas 15 disponíveis) e a falta não é exibida. A saída deveria ser bloqueada ou alertada? | Dúvida | `@D4` |
-| D5 | Balanço e entrada avulsa não alteram os lotes, e o saldo exibido é recalculado pela soma dos lotes. O saldo exibido pode não refletir o balanço. | Suspeita de bug | `@D5` |
+| D5 | Balanço e entrada avulsa não alteram os lotes, e o saldo exibido é recalculado pela soma dos lotes. O saldo exibido pode não refletir o balanço nem a entrada avulsa. | Suspeita de bug | `@D5` |
 | D6 | Perfil sem acesso financeiro não vê o custo na entrada de lote, e o lote é registrado com o custo médio atual, não com o da nota. Isso é esperado? | Dúvida | `@D6` |
+| D7 | A quantidade mínima de 0,1 vale também para o balanço. Uma contagem física de 0 kg (insumo acabou, estragou ou foi perdido) não pode ser registrada. O balanço deveria aceitar 0? | Dúvida | `@D7` |
+| D8 | Após uma saída, o custo médio do insumo não é recalculado com os lotes que sobraram. Ex.: depois da saída de 800 kg de Arroz, resta só o lote de R$ 5,90/kg, mas o custo continua R$ 5,60/kg, e é esse custo que o card "Patrimônio em Estoque" usa. Pode ser intencional (no custo médio móvel, o custo só muda nas entradas). Qual é a regra esperada? | Dúvida | Roteiro do Lab, item 13 |
 
 **Convenção usada nos arquivos `.feature`:**
 
@@ -190,6 +192,9 @@ Os lotes estão dentro da validade. O insumo é usado nos cenários de PVPS e de
 | 8 | Abrir entrada de lote com perfil sem acesso financeiro | Campo de custo oculto (D6) | A preencher |
 | 9 | Comparar os cards com perfil com e sem acesso financeiro | "Patrimônio em Estoque" só no perfil com acesso; "Registros Kardex" no outro | A preencher |
 | 10 | Filtrar itens "vencendo" com insumos vencidos na base | Confirmar se existem itens vencendo não exibidos no card | A preencher |
+| 11 | Entrada / Reposição Avulsa de 30 kg em um insumo com lotes | Confirmar se o saldo exibido muda (D5) | A preencher |
+| 12 | Tentar registrar um balanço físico com quantidade 0 | Confirmar se o sistema bloqueia o registro (D7) | A preencher |
+| 13 | Depois da saída do item 3, conferir o custo médio do Arroz e o card "Patrimônio em Estoque" (perfil com acesso financeiro) | Confirmar se o custo continua R$ 5,60/kg (D8) | A preencher |
 
 ## 9. Rastreabilidade com os testes unitários
 
@@ -201,7 +206,7 @@ Os cenários estão separados por assunto, um arquivo `.feature` por funcionalid
 |---|---|---|
 | `entrada-lote.feature` | 4 | — |
 | `saida-pvps.feature` | 9 | `consumo-pvps.test.ts` |
-| `balanco-fisico.feature` | 1 | — |
+| `movimentacao-manual.feature` | 3 | — |
 | `vencimento.feature` | 3 | `vencimento.test.ts` |
 | `status-estoque.feature` | 3 | `status-estoque.test.ts` |
 | `permissoes-estoque.feature` | 2 | — |
@@ -216,6 +221,7 @@ A tag `@CTxx` indica que a regra do cenário também é verificada no teste unit
 |---|---|---|---|
 | `saida-pvps.feature` | Saída menor que o saldo do lote que vence primeiro | `@CT01` | CT01 |
 | `saida-pvps.feature` | Saída que esgota o lote que vence primeiro e continua no próximo | `@CT02` | CT02 |
+| `saida-pvps.feature` | Saída de arroz atravessando dois lotes registra os lotes no Kardex | `@CT40` | CT40 (lote, marca, quantidade e custo de cada lote consumido) |
 | `saida-pvps.feature` | Lote sem saldo é ignorado na baixa | `@CT06` | CT06 |
 | `saida-pvps.feature` | Lotes com a mesma validade (D2) | `@CT10` | CT10 |
 | `saida-pvps.feature` | Saída de insumo cujo lote mais antigo já está vencido (D1) | `@CT11` | CT11 |
@@ -233,12 +239,12 @@ Alguns casos existem apenas no nível unitário, porque verificam detalhes inter
 - **`vencimento.test.ts`:** CT16 e CT17 (pontos dentro da janela), CT20 (lote sem validade), CT21 e CT38 (valor -0 no fuso de Brasília, que precisa ser tratado igual nas duas funções), CT22 e CT23 (limite de alerta personalizado) e CT39 (lote sem validade não é vencido).
 - **`status-estoque.test.ts`:** CT29 e CT31 (vencido e vencendo ao mesmo tempo, combinação que a tela não produz, mas a função aceita) e CT32 (valor padrão do parâmetro de vencido).
 
-Os cenários de entrada de lote, balanço físico e permissões dependem da tela e do fluxo de movimentação (`useInventory`). Eles não têm teste unitário nesta sprint e serão validados no roteiro do Lab (seção 8) e nos testes de API e E2E da Sprint 2.
+Os cenários de entrada de lote, movimentações manuais (entrada avulsa e balanço) e permissões dependem da tela e do fluxo de movimentação (`useInventory`). Eles não têm teste unitário nesta sprint e serão validados no roteiro do Lab (seção 8) e nos testes de API e E2E da Sprint 2.
 
 ## 10. Conclusão
 
 O controle de estoque do GastroCore aplica o PVPS de forma automática na saída, consumindo os lotes pela ordem de validade e registrando no Kardex quais lotes foram usados. A situação do insumo prioriza o risco sanitário (vencido) sobre o risco de desabastecimento (baixo).
 
-Foram identificados seis pontos para validação. O mais relevante é o D1: o sistema permite a saída de lotes vencidos, o que entra em conflito com a própria descrição da regra e com a RDC 216.
+Foram identificados oito pontos para validação. O mais relevante é o D1: o sistema permite a saída de lotes vencidos, o que entra em conflito com a própria descrição da regra e com a RDC 216.
 
 Os cenários deste mapeamento servirão de base para os testes de API e E2E da Sprint 2, especialmente para o Kardex PVPS.

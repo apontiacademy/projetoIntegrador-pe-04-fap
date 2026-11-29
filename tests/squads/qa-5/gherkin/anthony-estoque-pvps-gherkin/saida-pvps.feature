@@ -33,7 +33,7 @@ Funcionalidade: Saída de estoque com baixa PVPS automática
       E o lote "L1" deve ficar com 7 unidades
       E a baixa deve consumir 5 unidades do lote "L2" e 3 unidades do lote "L1"
 
-    @kardex
+    @kardex @CT40
     Cenário: Saída de arroz atravessando dois lotes registra os lotes no Kardex
       Dado que o insumo "Arroz Parboilizado Tipo 1" possui os lotes:
         | lote    | marca            | quantidade | validade   |
