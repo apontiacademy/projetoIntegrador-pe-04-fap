@@ -22,3 +22,16 @@ Funcionalidade: Estoque e Lotes PVPS
     Então o sistema deve esgotar o primeiro lote elegível e consumir o restante do próximo lote
     E registrar o total consumido somando os lotes utilizados
 
+  @CT202
+  Cenário: Saída com estoque insuficiente registra falta de saldo
+    Dado que a quantidade solicitada para saída é maior que o saldo total disponível nos lotes
+    Quando executo a baixa de estoque pelo PVPS
+    Então o sistema deve consumir o máximo disponível nos lotes válidos
+    E indicar a quantidade faltante (shortage) restante
+
+  @CT203
+  Cenário: Ignorar lote zerado durante o consumo PVPS
+    Dado que o lote de menor validade está com quantidade zero
+    Quando realizo uma saída de estoque
+    Então o sistema deve pular o lote zerado e consumir do próximo lote disponível com saldo
+
