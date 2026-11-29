@@ -35,3 +35,29 @@ Funcionalidade: Estoque e Lotes PVPS
     Quando realizo uma saída de estoque
     Então o sistema deve pular o lote zerado e consumir do próximo lote disponível com saldo
 
+  @CT204
+  Esquema do Cenário: Alerta de vencimento próximo conforme janela de dias (até 7 dias)
+    Quando avalio o alerta de vencimento para <dias_restantes> dias restantes
+    Então o indicador de vencimento próximo deve ser <alerta_ativo>
+
+    Exemplos:
+      | dias_restantes | alerta_ativo |
+      | -1             | falso        |
+      | 0              | verdadeiro   |
+      | 3              | verdadeiro   |
+      | 7              | verdadeiro   |
+      | 8              | falso        |
+
+  @CT205
+  Esquema do Cenário: Determinar status do estoque por prioridade de risco
+    Dado que um insumo possui vencido=<vencido>, estoque_baixo=<baixo> e vencendo=<vencendo>
+    Quando o status operacional do estoque é calculado
+    Então o status exibido deve ser "<status_esperado>"
+
+    Exemplos:
+      | vencido    | baixo      | vencendo   | status_esperado |
+      | verdadeiro | verdadeiro | verdadeiro | vencido         |
+      | falso      | verdadeiro | verdadeiro | baixo           |
+      | falso      | falso      | verdadeiro | vencendo        |
+      | falso      | falso      | falso      | normal          |
+
