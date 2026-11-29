@@ -10,13 +10,12 @@ import type { StockBatch } from '../../../../src/types';
 
 function makeBatch(overrides: Partial<StockBatch> & { id: string }): StockBatch {
   return {
-    id: overrides.id,
-    lotNumber: overrides.lotNumber ?? `L-${overrides.id}`,
-    brand: overrides.brand ?? 'Marca Teste',
-    quantity: overrides.quantity ?? 10,
-    expirationDate: overrides.expirationDate ?? '2026-12-10',
-    unitCost: overrides.unitCost ?? 15,
-    status: overrides.status ?? 'ativo',
+    lotNumber: `L-${overrides.id}`,
+    brand: 'Marca Teste',
+    quantity: 10,
+    expirationDate: '2026-12-10',
+    unitCost: 15,
+    status: 'ativo',
     ...overrides,
   } as StockBatch;
 }
