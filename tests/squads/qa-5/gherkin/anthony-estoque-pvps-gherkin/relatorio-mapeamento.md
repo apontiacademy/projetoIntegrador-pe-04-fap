@@ -222,7 +222,7 @@ A tag `@CTxx` indica que a regra do cenário também é verificada no teste unit
 | `saida-pvps.feature` | Saída igual ao saldo total zera todos os lotes | `@CT03` | CT03 |
 | `saida-pvps.feature` | Saída maior que o saldo total (D4) | `@CT04` | CT04 |
 | `saida-pvps.feature` | Impedir saída com quantidade zero | `@CT07` | CT07 |
-| `vencimento.feature` | Classificar a validade do lote ativo mais próximo | `@CT14` `@CT15` `@CT18` `@CT19` | CT14, CT15, CT18, CT19 |
+| `vencimento.feature` | Classificar a validade do lote ativo mais próximo | `@CT14` `@CT15` `@CT18` `@CT19` `@CT36` `@CT37` | CT14, CT15, CT18, CT19 (vencendo); CT36, CT37 (vencido) |
 | `status-estoque.feature` | Prioridade da situação do insumo | `@CT24` `@CT25` `@CT26` `@CT27` `@CT28` `@CT30` | CT24 a CT28 e CT30 |
 | `status-estoque.feature` | Saída de arroz e o limite do estoque mínimo | `@CT33` `@CT34` `@CT35` | CT33, CT34, CT35 |
 | `status-estoque.feature` | Insumo com saldo acima do mínimo, mas com lote vencido | `@CT28` | CT28 |
@@ -230,7 +230,7 @@ A tag `@CTxx` indica que a regra do cenário também é verificada no teste unit
 Alguns casos existem apenas no nível unitário, porque verificam detalhes internos da função e não um comportamento visível na tela:
 
 - **`consumo-pvps.test.ts`:** CT05 (três lotes fora de ordem), CT08 (quantidade negativa), CT09 (insumo sem lotes), CT12 (arredondamento de decimais) e CT13 (a lista original não é alterada).
-- **`vencimento.test.ts`:** CT16 e CT17 (pontos dentro da janela), CT20 (lote sem validade), CT21 (valor -0 no fuso de Brasília) e CT22 e CT23 (limite de alerta personalizado).
+- **`vencimento.test.ts`:** CT16 e CT17 (pontos dentro da janela), CT20 (lote sem validade), CT21 e CT38 (valor -0 no fuso de Brasília, que precisa ser tratado igual nas duas funções), CT22 e CT23 (limite de alerta personalizado) e CT39 (lote sem validade não é vencido).
 - **`status-estoque.test.ts`:** CT29 e CT31 (vencido e vencendo ao mesmo tempo, combinação que a tela não produz, mas a função aceita) e CT32 (valor padrão do parâmetro de vencido).
 
 Os cenários de entrada de lote, balanço físico e permissões dependem da tela e do fluxo de movimentação (`useInventory`). Eles não têm teste unitário nesta sprint e serão validados no roteiro do Lab (seção 8) e nos testes de API e E2E da Sprint 2.

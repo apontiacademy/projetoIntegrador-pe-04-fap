@@ -10,7 +10,7 @@ Funcionalidade: Alerta de vencimento dos lotes
     Dado que estou na tela "Estoques e PVPS" do Backoffice
     E a data de hoje é "2026-11-27"
 
-  @valor-limite @CT14 @CT15 @CT18 @CT19
+  @valor-limite @CT14 @CT15 @CT18 @CT19 @CT36 @CT37
   Esquema do Cenário: Classificar a validade do lote ativo mais próximo
     Dado que o lote ativo mais próximo do vencimento de um alimento vence em "<validade>"
     Quando o sistema calcular a situação de validade

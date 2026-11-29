@@ -1,12 +1,14 @@
 /**
- * Testes unitários de isExpiringSoon (src/domain/stockRules.ts).
- * Regra: o lote entra no alerta "vencendo" quando faltam de 0 a 7 dias para a validade.
- * Técnicas: particionamento de equivalência e análise de valor-limite (-1/0/1 e 6/7/8).
- * Casos: CT14–CT23.
+ * Testes unitários do vencimento dos lotes (src/domain/stockRules.ts):
+ * isExpiringSoon e isExpired.
+ * Regras: o lote entra no alerta "vencendo" quando faltam de 0 a 7 dias para a validade,
+ * e está "vencido" quando a validade já passou (menos de 0 dias).
+ * Técnicas: particionamento de equivalência e análise de valor-limite.
+ * Casos: CT14–CT23 e CT36–CT39.
  * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/vencimento.feature
  */
 import { describe, it, expect } from 'vitest';
-import { isExpiringSoon } from '../../../../../src/domain/stockRules';
+import { isExpired, isExpiringSoon } from '../../../../../src/domain/stockRules';
 
 describe('isExpiringSoon - Alerta de vencimento (até 7 dias)', () => {
   it.each([
@@ -44,6 +46,21 @@ describe('isExpiringSoon - Alerta de vencimento (até 7 dias)', () => {
     const resultado = isExpiringSoon(dias, 3);
 
     // Então: o limite informado substitui o padrão de 7 dias
+    expect(resultado).toBe(esperado);
+  });
+});
+
+describe('isExpired - Lote vencido', () => {
+  it.each([
+    { caso: 'CT36', dias: -1, esperado: true }, // venceu ontem
+    { caso: 'CT37', dias: 0, esperado: false }, // vence hoje: ainda não está vencido
+    { caso: 'CT38', dias: -0, esperado: false }, // vence hoje no fuso de Brasília (-0)
+    { caso: 'CT39', dias: 999, esperado: false }, // lote sem validade cadastrada
+  ])('$caso - com $dias dia(s) para vencer retorna $esperado', ({ dias, esperado }) => {
+    // Quando: verifico se o lote já venceu
+    const resultado = isExpired(dias);
+
+    // Então: só é vencido quando a validade já passou (menos de 0 dias)
     expect(resultado).toBe(esperado);
   });
 });
