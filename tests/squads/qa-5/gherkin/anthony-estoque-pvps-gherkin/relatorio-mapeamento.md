@@ -171,7 +171,7 @@ Os lotes estão dentro da validade. O insumo é usado nos cenários de PVPS e de
 | D5 | Balanço e entrada avulsa não alteram os lotes, e o saldo exibido é recalculado pela soma dos lotes. O saldo exibido pode não refletir o balanço. | Suspeita de bug | `@D5` |
 | D6 | Perfil sem acesso financeiro não vê o custo na entrada de lote, e o lote é registrado com o custo médio atual, não com o da nota. Isso é esperado? | Dúvida | `@D6` |
 
-**Convenção usada no arquivo `.feature`:**
+**Convenção usada nos arquivos `.feature`:**
 
 - `@duvida`: a regra não está definida. O cenário descreve o comportamento atual e a pergunta fica em comentário.
 - `@suspeita-bug`: a regra é clara, mas o código parece não cumpri-la. O cenário descreve o comportamento correto esperado.
@@ -193,13 +193,43 @@ Os lotes estão dentro da validade. O insumo é usado nos cenários de PVPS e de
 
 ## 9. Rastreabilidade com os testes unitários
 
-| Cenário Gherkin | Teste Vitest |
-|---|---|
-| `@CT01` Saída menor que o saldo do lote que vence primeiro | CT01 |
-| `@CT02` Saída que esgota o primeiro lote e continua no próximo | CT02 |
-| `@CT03` Saída igual ao saldo total | CT03 |
+### 9.1 Organização dos arquivos
 
-Os demais cenários de saída, vencimento e situação serão vinculados aos testes conforme forem implementados.
+Os cenários estão separados por assunto, um arquivo `.feature` por funcionalidade. Os testes unitários seguem a mesma divisão.
+
+| Arquivo Gherkin | Cenários | Teste Vitest relacionado |
+|---|---|---|
+| `entrada-lote.feature` | 4 | — |
+| `saida-pvps.feature` | 9 | `consumo-pvps.test.ts` |
+| `balanco-fisico.feature` | 1 | — |
+| `vencimento.feature` | 3 | `vencimento.test.ts` |
+| `status-estoque.feature` | 3 | A implementar (CT24 em diante) |
+| `permissoes-estoque.feature` | 2 | — |
+
+No `saida-pvps.feature`, os cenários estão agrupados com a palavra-chave `Regra`, uma para cada regra de negócio da baixa PVPS.
+
+### 9.2 Vínculo entre cenários e casos de teste
+
+A tag `@CTxx` indica que a regra do cenário também é verificada no teste unitário de mesmo número.
+
+| Arquivo | Cenário Gherkin | Tag | Teste Vitest |
+|---|---|---|---|
+| `saida-pvps.feature` | Saída menor que o saldo do lote que vence primeiro | `@CT01` | CT01 |
+| `saida-pvps.feature` | Saída que esgota o lote que vence primeiro e continua no próximo | `@CT02` | CT02 |
+| `saida-pvps.feature` | Lote sem saldo é ignorado na baixa | `@CT06` | CT06 |
+| `saida-pvps.feature` | Lotes com a mesma validade (D2) | `@CT10` | CT10 |
+| `saida-pvps.feature` | Saída de insumo cujo lote mais antigo já está vencido (D1) | `@CT11` | CT11 |
+| `saida-pvps.feature` | Saída igual ao saldo total zera todos os lotes | `@CT03` | CT03 |
+| `saida-pvps.feature` | Saída maior que o saldo total (D4) | `@CT04` | CT04 |
+| `saida-pvps.feature` | Impedir saída com quantidade zero | `@CT07` | CT07 |
+| `vencimento.feature` | Classificar a validade do lote ativo mais próximo | `@CT14` `@CT15` `@CT18` `@CT19` | CT14, CT15, CT18, CT19 |
+
+Alguns casos existem apenas no nível unitário, porque verificam detalhes internos da função e não um comportamento visível na tela:
+
+- **`consumo-pvps.test.ts`:** CT05 (três lotes fora de ordem), CT08 (quantidade negativa), CT09 (insumo sem lotes), CT12 (arredondamento de decimais) e CT13 (a lista original não é alterada).
+- **`vencimento.test.ts`:** CT16 e CT17 (pontos dentro da janela), CT20 (lote sem validade), CT21 (valor -0 no fuso de Brasília) e CT22 e CT23 (limite de alerta personalizado).
+
+Os cenários de situação do insumo serão vinculados aos testes conforme forem implementados.
 
 ## 10. Conclusão
 

@@ -3,7 +3,7 @@
  * Regra: o lote entra no alerta "vencendo" quando faltam de 0 a 7 dias para a validade.
  * Técnicas: particionamento de equivalência e análise de valor-limite (-1/0/1 e 6/7/8).
  * Casos: CT14–CT23.
- * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/estoque-pvps.feature
+ * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/vencimento.feature
  */
 import { describe, it, expect } from 'vitest';
 import { isExpiringSoon } from '../../../../../src/domain/stockRules';
