@@ -10,7 +10,7 @@ Funcionalidade: Situação do insumo no estoque
     Dado que estou na tela "Estoques e PVPS" do Backoffice
     E estou logado com um perfil com permissão para movimentar estoque
 
-  @tabela-decisao
+  @tabela-decisao @CT24 @CT25 @CT26 @CT27 @CT28 @CT30
   Esquema do Cenário: Prioridade da situação do insumo
     Dado que a indicação de vencido do insumo é "<vencido>"
     E a indicação de abaixo do estoque mínimo é "<baixo>"
@@ -27,7 +27,7 @@ Funcionalidade: Situação do insumo no estoque
       | sim     | não   | não      | vencido  |
       | sim     | sim   | não      | vencido  |
 
-  @estoque-minimo @valor-limite
+  @estoque-minimo @valor-limite @CT33 @CT34 @CT35
   Esquema do Cenário: Saída de arroz e o limite do estoque mínimo
     Dado que o insumo "Arroz Parboilizado Tipo 1" tem saldo de 1250 kg
     E o estoque mínimo do insumo é 400 kg
@@ -42,6 +42,7 @@ Funcionalidade: Situação do insumo no estoque
       | 850   | 400   | baixo    |
       | 851   | 399   | baixo    |
 
+  @CT28
   Cenário: Insumo com saldo acima do mínimo, mas com lote vencido
     Dado que a data de hoje é "2026-11-27"
     E o insumo "Peito de Frango Resfriado" tem saldo de 420 kg e estoque mínimo de 150 kg

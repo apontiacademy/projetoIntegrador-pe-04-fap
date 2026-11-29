@@ -2,7 +2,7 @@
  * Testes unitários de consumeStockPVPS (src/domain/stockRules.ts).
  * Regra: a baixa de estoque sai primeiro do lote que vence primeiro (PVPS).
  * Casos: CT01–CT13.
- * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/estoque-pvps.feature
+ * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/saida-pvps.feature
  */
 import { describe, it, expect } from 'vitest';
 import { consumeStockPVPS } from '../../../../../src/domain/stockRules';

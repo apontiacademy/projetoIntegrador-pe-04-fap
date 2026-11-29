@@ -203,7 +203,7 @@ Os cenários estão separados por assunto, um arquivo `.feature` por funcionalid
 | `saida-pvps.feature` | 9 | `consumo-pvps.test.ts` |
 | `balanco-fisico.feature` | 1 | — |
 | `vencimento.feature` | 3 | `vencimento.test.ts` |
-| `status-estoque.feature` | 3 | A implementar (CT24 em diante) |
+| `status-estoque.feature` | 3 | `status-estoque.test.ts` |
 | `permissoes-estoque.feature` | 2 | — |
 
 No `saida-pvps.feature`, os cenários estão agrupados com a palavra-chave `Regra`, uma para cada regra de negócio da baixa PVPS.
@@ -223,13 +223,17 @@ A tag `@CTxx` indica que a regra do cenário também é verificada no teste unit
 | `saida-pvps.feature` | Saída maior que o saldo total (D4) | `@CT04` | CT04 |
 | `saida-pvps.feature` | Impedir saída com quantidade zero | `@CT07` | CT07 |
 | `vencimento.feature` | Classificar a validade do lote ativo mais próximo | `@CT14` `@CT15` `@CT18` `@CT19` | CT14, CT15, CT18, CT19 |
+| `status-estoque.feature` | Prioridade da situação do insumo | `@CT24` `@CT25` `@CT26` `@CT27` `@CT28` `@CT30` | CT24 a CT28 e CT30 |
+| `status-estoque.feature` | Saída de arroz e o limite do estoque mínimo | `@CT33` `@CT34` `@CT35` | CT33, CT34, CT35 |
+| `status-estoque.feature` | Insumo com saldo acima do mínimo, mas com lote vencido | `@CT28` | CT28 |
 
 Alguns casos existem apenas no nível unitário, porque verificam detalhes internos da função e não um comportamento visível na tela:
 
 - **`consumo-pvps.test.ts`:** CT05 (três lotes fora de ordem), CT08 (quantidade negativa), CT09 (insumo sem lotes), CT12 (arredondamento de decimais) e CT13 (a lista original não é alterada).
 - **`vencimento.test.ts`:** CT16 e CT17 (pontos dentro da janela), CT20 (lote sem validade), CT21 (valor -0 no fuso de Brasília) e CT22 e CT23 (limite de alerta personalizado).
+- **`status-estoque.test.ts`:** CT29 e CT31 (vencido e vencendo ao mesmo tempo, combinação que a tela não produz, mas a função aceita) e CT32 (valor padrão do parâmetro de vencido).
 
-Os cenários de situação do insumo serão vinculados aos testes conforme forem implementados.
+Os cenários de entrada de lote, balanço físico e permissões dependem da tela e do fluxo de movimentação (`useInventory`). Eles não têm teste unitário nesta sprint e serão validados no roteiro do Lab (seção 8) e nos testes de API e E2E da Sprint 2.
 
 ## 10. Conclusão
 
