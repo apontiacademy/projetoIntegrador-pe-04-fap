@@ -1,7 +1,7 @@
 /**
  * Testes unitários de consumeStockPVPS (src/domain/stockRules.ts).
  * Regra: a baixa de estoque sai primeiro do lote que vence primeiro (PVPS).
- * Casos: CT01–CT13.
+ * Casos: CT01–CT13 e CT40.
  * Cenários de negócio: tests/squads/qa-5/gherkin/anthony-estoque-pvps-gherkin/saida-pvps.feature
  */
 import { describe, it, expect } from 'vitest';
@@ -251,6 +251,40 @@ describe('consumeStockPVPS - Baixa de estoque por PVPS', () => {
 
       // Então: a lista original continua igual (mesma ordem e mesmas quantidades)
       expect(lotes).toEqual(copiaAntes);
+    });
+  });
+
+  describe('Registro da baixa (dados usados no Kardex)', () => {
+    it('CT40 - informa lote, marca, quantidade e custo de cada lote consumido', () => {
+      // Dado: os lotes reais do Arroz Parboilizado Tipo 1 (dados de demonstração do sistema)
+      const lotes = [
+        criarLote({
+          id: 'arroz-tio-joao',
+          lotNumber: 'L-77150',
+          brand: 'Tio João Premium',
+          quantity: 500,
+          unitCost: 5.9,
+          expirationDate: '2027-03-20',
+        }),
+        criarLote({
+          id: 'arroz-camil',
+          lotNumber: 'L-77120',
+          brand: 'Camil Alimentos',
+          quantity: 750,
+          unitCost: 5.4,
+          expirationDate: '2027-02-15',
+        }),
+      ];
+
+      // Quando: dou baixa de 800 kg (750 do Camil + 50 do Tio João)
+      const resultado = consumeStockPVPS(lotes, 800);
+
+      // Então: cada lote consumido traz os dados que o Kardex registra, na ordem do PVPS
+      expect(resultado.consumedBatches).toEqual([
+        { batchId: 'arroz-camil', lotNumber: 'L-77120', brand: 'Camil Alimentos', quantityConsumed: 750, unitCost: 5.4 },
+        { batchId: 'arroz-tio-joao', lotNumber: 'L-77150', brand: 'Tio João Premium', quantityConsumed: 50, unitCost: 5.9 },
+      ]);
+      expect(buscarLote(resultado.updatedBatches, 'arroz-tio-joao').quantity).toBe(450);
     });
   });
 });
