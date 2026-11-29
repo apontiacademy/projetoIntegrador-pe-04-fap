@@ -61,3 +61,8 @@ Funcionalidade: Estoque e Lotes PVPS
       | falso      | falso      | verdadeiro | vencendo        |
       | falso      | falso      | falso      | normal          |
 
+  @CT206
+  Cenário: Bloquear ou alertar visualmente lotes vencidos na tela de estoque
+    Dado que existe um insumo com lote vencido na listagem
+    Quando visualizo a coluna de status e o card de vencimento PVPS
+    Então o sistema deve destacar o lote como vencido e atualizar o contador de vencidos
