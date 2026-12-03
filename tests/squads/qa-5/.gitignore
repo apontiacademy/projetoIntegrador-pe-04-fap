@@ -1,0 +1,8 @@
+# Saídas do Playwright do squad, geradas a cada execução
+test-results/
+playwright-report/
+
+# Sessões salvas pelos setups de login (contêm dados de sessão)
+.auth/
+
+# O .env.local não precisa estar aqui: o .gitignore da raiz já ignora ".env*" em todas as pastas.
