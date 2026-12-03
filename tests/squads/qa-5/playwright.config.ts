@@ -11,8 +11,12 @@
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from 'playwright/test';
-import { PASTA_SQUAD, SESSAO_BACKOFFICE } from './e2e/support/caminhos';
+import { SESSAO_BACKOFFICE } from './e2e/anthony-backoffice-e2e/support/caminhos';
+
+// Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
+const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
 
 // Credenciais e URLs ficam no .env.local desta pasta. Ele fica fora do Git (regra ".env*" do .gitignore da raiz).
 const arquivoEnv = path.join(PASTA_SQUAD, '.env.local');
@@ -79,7 +83,7 @@ export default defineConfig({
     {
       // Faz o login do Backoffice uma vez e salva a sessão para os testes do Backoffice.
       name: 'setup-backoffice',
-      testDir: './e2e/setup',
+      testDir: './e2e/anthony-backoffice-e2e/setup',
       testMatch: 'backoffice.setup.ts',
       use: {
         ...devices['Desktop Chrome'],
@@ -88,20 +92,21 @@ export default defineConfig({
       },
     },
     {
-      // Caminhos felizes do Backoffice: specs nas pastas e2e/<nome>-backoffice-e2e/.
+      // Caminhos felizes do Backoffice (Integrante 3).
       name: 'e2e-backoffice',
-      testDir: './e2e',
-      testMatch: '*-backoffice-e2e/**/*.spec.ts',
+      testDir: './e2e/anthony-backoffice-e2e/specs',
+      testMatch: '**/*.spec.ts',
       dependencies: ['setup-backoffice'],
       use: {
         ...devices['Desktop Chrome'],
         storageState: SESSAO_BACKOFFICE,
       },
     },
-    // Para adicionar o seu projeto, copie um dos itens acima com testDir e testMatch apontando só
-    // para os seus testes. Se precisar de outro login, crie um setup próprio em e2e/setup/,
-    // salvando a sessão num arquivo próprio dentro de .auth/. Próximos previstos:
+    // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
+    // support/ e specs/, como a do Backoffice) e copie um dos itens acima com testDir apontando
+    // para ela. Se precisar de outro login, crie um setup próprio que salve a sessão num arquivo
+    // próprio dentro de .auth/. Próximos previstos:
     //   "api"     → contratos PostgREST em api/
-    //   "e2e-kds" → specs em e2e/<nome>-kds-e2e/, com login por PIN
+    //   "e2e-kds" → e2e/<nome>-kds-e2e/, com login por PIN
   ],
 });
