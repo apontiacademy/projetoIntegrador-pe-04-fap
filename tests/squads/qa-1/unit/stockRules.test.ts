@@ -46,8 +46,9 @@ describe('consumeStockPVPS', () => {
       (batch: any) => batch.id === 'lote-1',
     );
 
-    expect(updatedBatch.quantity).toBe(2);
-    expect(updatedBatch.status).toBe('ativo');
+    expect(updatedBatch).toBeDefined();
+    expect(updatedBatch?.quantity).toBe(2);
+    expect(updatedBatch?.status).toBe('ativo');
   });
 
   it('consome mais de um lote quando o primeiro não é suficiente', () => {
@@ -64,8 +65,9 @@ describe('consumeStockPVPS', () => {
       (batch: any) => batch.id === 'lote-1',
     );
 
-    expect(updatedBatch.quantity).toBe(0);
-    expect(updatedBatch.status).toBe('esgotado');
+    expect(updatedBatch).toBeDefined();
+    expect(updatedBatch?.quantity).toBe(0);
+    expect(updatedBatch?.status).toBe('esgotado');
   });
 
   it('informa a quantidade não atendida quando falta estoque', () => {
