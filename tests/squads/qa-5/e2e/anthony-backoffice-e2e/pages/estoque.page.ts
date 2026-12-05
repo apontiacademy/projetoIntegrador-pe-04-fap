@@ -9,6 +9,18 @@ export interface LinhaDoEstoque {
   minimo: number;
 }
 
+/** Dados preenchidos no formulário "Cadastrar Novo Insumo". */
+export interface NovoInsumo {
+  nome: string;
+  /** Valor da opção no campo Unidade, como "kg" ou "un". */
+  unidade: string;
+  saldo: number;
+  minimo: number;
+  /** AAAA-MM-DD */
+  validade: string;
+  lote: string;
+}
+
 /** Converte números no formato brasileiro ("1.250,0") para number (1250). */
 function paraNumero(texto: string): number {
   return Number(texto.replace(/\./g, '').replace(',', '.'));
@@ -23,9 +35,15 @@ export class EstoquePage {
   readonly page: Page;
   readonly itemDoMenu: Locator;
   readonly titulo: Locator;
+  readonly botaoNovoInsumo: Locator;
+  readonly abaItens: Locator;
+  readonly abaKardex: Locator;
   readonly filtroBaixo: Locator;
   readonly filtroVencido: Locator;
+  readonly buscaDeItens: Locator;
   readonly linhasDeItens: Locator;
+  readonly buscaDoKardex: Locator;
+  readonly movimentacoesDoKardex: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -33,16 +51,54 @@ export class EstoquePage {
     // por isso a busca usa regex e fica restrita ao menu lateral.
     this.itemDoMenu = page.getByRole('navigation').getByRole('button', { name: /^Estoque & PVPS/ });
     this.titulo = page.getByRole('heading', { level: 1, name: 'Estoque & Lotes PVPS' });
-    // Os filtros mostram a quantidade entre parênteses, como "Vencido (11)".
+    this.botaoNovoInsumo = page.getByRole('button', { name: 'Novo Insumo', exact: true });
+    // Abas e filtros mostram a quantidade entre parênteses, como "Itens (30)" e "Vencido (11)".
+    this.abaItens = page.getByRole('button', { name: /^Itens \(\d+\)$/ });
+    this.abaKardex = page.getByRole('button', { name: /^Kardex \(\d+\)$/ });
     this.filtroBaixo = page.getByRole('button', { name: /^Baixo \(\d+\)$/ });
     this.filtroVencido = page.getByRole('button', { name: /^Vencido \(\d+\)$/ });
+    // As buscas não têm rótulo (label nem aria-label), então só dá para achar pelo placeholder.
+    this.buscaDeItens = page.getByPlaceholder('Buscar insumo, marca, lote...');
     this.linhasDeItens = page.getByRole('table').locator('tbody').getByRole('row');
+    this.buscaDoKardex = page.getByPlaceholder('Buscar no Kardex...');
+    // O Kardex não é uma tabela: cada movimentação termina com "Saldo: anterior -> novo".
+    this.movimentacoesDoKardex = page.getByText(/^Saldo: .+ -> .+/);
   }
 
   async abrir(): Promise<void> {
     await this.page.goto('/');
     await this.itemDoMenu.click();
     await expect(this.titulo).toBeVisible();
+  }
+
+  /**
+   * Cadastra um insumo pelo botão "Novo Insumo". Todos os campos usados nas conferências são
+   * preenchidos, sem depender dos valores que o formulário já traz (a validade sugerida, por
+   * exemplo, pode estar no passado).
+   */
+  async cadastrarInsumo(insumo: NovoInsumo): Promise<void> {
+    await this.botaoNovoInsumo.click();
+    const formulario = this.page.getByRole('dialog', { name: 'Cadastrar Novo Insumo' });
+    await formulario.getByLabel('Nome do Insumo').fill(insumo.nome);
+    await formulario.getByLabel('Unidade').selectOption(insumo.unidade);
+    await formulario.getByLabel('Saldo Atual').fill(String(insumo.saldo));
+    await formulario.getByLabel('Estoque Mínimo').fill(String(insumo.minimo));
+    await formulario.getByLabel('Validade Lote').fill(insumo.validade);
+    // exact: true porque "Lote" também casaria com "Validade Lote".
+    await formulario.getByLabel('Lote', { exact: true }).fill(insumo.lote);
+    await formulario.getByRole('button', { name: 'Cadastrar Insumo' }).click();
+    await expect(formulario).toBeHidden();
+  }
+
+  /** Filtra a tabela de itens pelo texto (nome, marca, lote ou fornecedor). */
+  async buscarItem(texto: string): Promise<void> {
+    await this.buscaDeItens.fill(texto);
+  }
+
+  /** Abre a aba Kardex e filtra as movimentações pelo texto (insumo, lote, motivo...). */
+  async buscarNoKardex(texto: string): Promise<void> {
+    await this.abaKardex.click();
+    await this.buscaDoKardex.fill(texto);
   }
 
   /** Lê o número entre parênteses no nome de um botão, como o 11 de "Vencido (11)". */
