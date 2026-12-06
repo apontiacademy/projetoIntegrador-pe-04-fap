@@ -21,6 +21,17 @@ export interface NovoInsumo {
   lote: string;
 }
 
+/** Dados preenchidos no formulário "Nova Entrada de Lote (NF-e)". */
+export interface EntradaDeLote {
+  marca: string;
+  lote: string;
+  quantidade: number;
+  /** AAAA-MM-DD */
+  validade: string;
+  fornecedor: string;
+  notaFiscal: string;
+}
+
 /** Converte números no formato brasileiro ("1.250,0") para number (1250). */
 function paraNumero(texto: string): number {
   return Number(texto.replace(/\./g, '').replace(',', '.'));
@@ -93,6 +104,43 @@ export class EstoquePage {
   /** Filtra a tabela de itens pelo texto (nome, marca, lote ou fornecedor). */
   async buscarItem(texto: string): Promise<void> {
     await this.buscaDeItens.fill(texto);
+  }
+
+  /**
+   * Abre a gaveta de lotes e Kardex de um insumo. O nome da gaveta é o nome do insumo;
+   * exact: true evita confundir com o formulário de entrada, cujo título também contém o nome.
+   */
+  async abrirLotesDe(nomeDoInsumo: string): Promise<Locator> {
+    await this.buscarItem(nomeDoInsumo);
+    await this.linhasDeItens.getByRole('button', { name: 'Inspecionar Lotes PVPS e Kardex' }).click();
+    const gaveta = this.page.getByRole('dialog', { name: nomeDoInsumo, exact: true });
+    await expect(gaveta).toBeVisible();
+    return gaveta;
+  }
+
+  /** Títulos dos lotes listados na gaveta, como "Lote L-77120 (Marca)". */
+  lotesDa(gaveta: Locator): Locator {
+    return gaveta.getByText(/^Lote .+ \(.+\)$/);
+  }
+
+  /** Registra a entrada de um lote pela gaveta do insumo (botão "Nova Entrada de Lote / NF"). */
+  async registrarEntradaDeLote(gaveta: Locator, entrada: EntradaDeLote): Promise<void> {
+    await gaveta.getByRole('button', { name: 'Nova Entrada de Lote / NF' }).click();
+    const formulario = this.page.getByRole('dialog', { name: /^Nova Entrada de Lote \(NF-e\)/ });
+    await formulario.getByLabel('Marca').fill(entrada.marca);
+    await formulario.getByLabel('Número do Lote').fill(entrada.lote);
+    await formulario.getByLabel('Quantidade').fill(String(entrada.quantidade));
+    await formulario.getByLabel('Validade').fill(entrada.validade);
+    await formulario.getByLabel('Fornecedor').fill(entrada.fornecedor);
+    await formulario.getByLabel('Nº Nota Fiscal').fill(entrada.notaFiscal);
+    await formulario.getByRole('button', { name: 'Confirmar Entrada' }).click();
+    await expect(formulario).toBeHidden();
+  }
+
+  /** Fecha a gaveta pelo botão "Fechar" do rodapé (o "X" do topo se chama "Fechar gaveta"). */
+  async fecharGaveta(gaveta: Locator): Promise<void> {
+    await gaveta.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(gaveta).toBeHidden();
   }
 
   /** Abre a aba Kardex e filtra as movimentações pelo texto (insumo, lote, motivo...). */
