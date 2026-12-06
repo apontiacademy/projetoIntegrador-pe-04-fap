@@ -137,6 +137,27 @@ export class EstoquePage {
     await expect(formulario).toBeHidden();
   }
 
+  /**
+   * Cartão de um lote na gaveta, com título, validade e quantidade. O título "Lote X (marca)"
+   * fica dois níveis abaixo do cartão, por isso o "../.." a partir dele.
+   */
+  loteNaGaveta(gaveta: Locator, numeroDoLote: string): Locator {
+    return this.lotesDa(gaveta).filter({ hasText: `Lote ${numeroDoLote} (` }).locator('xpath=../..');
+  }
+
+  /** Registra uma saída pelo botão "Movimentar Estoque" da linha do insumo (baixa PVPS automática). */
+  async registrarSaida(nomeDoInsumo: string, quantidade: number, motivo: string): Promise<void> {
+    await this.buscarItem(nomeDoInsumo);
+    await this.linhasDeItens.getByRole('button', { name: 'Movimentar Estoque' }).click();
+    const formulario = this.page.getByRole('dialog', { name: /^Movimentar Estoque/ });
+    await formulario.getByLabel('Tipo de Operação').selectOption('saida');
+    // O rótulo inclui a unidade do insumo, como "Quantidade (kg)".
+    await formulario.getByLabel(/^Quantidade/).fill(String(quantidade));
+    await formulario.getByLabel('Motivo / Documento').fill(motivo);
+    await formulario.getByRole('button', { name: 'Registrar no Kardex' }).click();
+    await expect(formulario).toBeHidden();
+  }
+
   /** Fecha a gaveta pelo botão "Fechar" do rodapé (o "X" do topo se chama "Fechar gaveta"). */
   async fecharGaveta(gaveta: Locator): Promise<void> {
     await gaveta.getByRole('button', { name: 'Fechar', exact: true }).click();
