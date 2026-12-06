@@ -1,5 +1,5 @@
 import { expect, test } from 'playwright/test';
-import { EstoquePage, type NovoInsumo } from '../pages/estoque.page';
+import { EstoquePage, type EntradaDeLote, type NovoInsumo } from '../pages/estoque.page';
 import { dataDaquiA, idDeTeste } from '../support/dados-de-teste';
 
 // Caminhos felizes da tela Estoque & PVPS, com a sessão do estoquista salva pelo setup.
@@ -90,5 +90,55 @@ test.describe('Estoque & PVPS - caminho feliz', { tag: '@estoque' }, () => {
     await expect(page.getByText('ENTRADA', { exact: true })).toBeVisible();
     await expect(page.getByText(`Lote ${insumo.lote}`, { exact: true })).toBeVisible();
     await expect(page.getByText(/^Cadastro Inicial de Estoque \/ Lote de Abertura/)).toBeVisible();
+  });
+
+  // Mesmo cenário do entrada-lote.feature da Sprint 1 ("Registrar a entrada de um lote por
+  // nota fiscal"), com um insumo criado pelo próprio teste em vez de um item do Lab, para os
+  // números não dependerem dos dados de lá. O custo médio fica de fora: o estoquista não vê custos.
+  test('registrar a entrada de um lote por nota fiscal soma o saldo e registra no Kardex', async ({
+    page,
+  }) => {
+    // Dado: um insumo com um lote de abertura de 40 kg, com validade daqui a 90 dias
+    const insumo: NovoInsumo = {
+      nome: idDeTeste(),
+      unidade: 'kg',
+      saldo: 40,
+      minimo: 10,
+      validade: dataDaquiA(90),
+      lote: 'L-QA5-01',
+    };
+    await estoque.cadastrarInsumo(insumo);
+
+    // Quando: registro a entrada de um lote de 25 kg, com validade daqui a 120 dias
+    const entrada: EntradaDeLote = {
+      marca: 'Marca QA5',
+      lote: 'L-QA5-02',
+      quantidade: 25,
+      validade: dataDaquiA(120),
+      fornecedor: 'Fornecedor QA5',
+      notaFiscal: `NF-${idDeTeste()}`,
+    };
+    const gaveta = await estoque.abrirLotesDe(insumo.nome);
+    await estoque.registrarEntradaDeLote(gaveta, entrada);
+
+    // Então: o saldo do insumo passa para 65 kg (40 + 25)
+    await expect(gaveta).toContainText('Saldo Consolidado: 65,0 kg');
+
+    // E: o insumo passa a ter 2 lotes, o de abertura e o da nota. Aqui o lote que vence
+    // primeiro também foi o primeiro a entrar; a ordenação por validade fica para a Sprint 3.
+    // O lote de abertura recebe a marca padrão do sistema, por isso só o início dele é conferido.
+    await expect(estoque.lotesDa(gaveta)).toHaveText([
+      new RegExp(`^Lote ${insumo.lote} `),
+      `Lote ${entrada.lote} (${entrada.marca})`,
+    ]);
+
+    // E: o Kardex registra uma entrada de 25 kg do lote novo, com a nota fiscal no motivo
+    await estoque.fecharGaveta(gaveta);
+    await estoque.buscarNoKardex(entrada.notaFiscal);
+    await expect(estoque.movimentacoesDoKardex).toHaveCount(1);
+    await expect(estoque.movimentacoesDoKardex).toHaveText('Saldo: 40,0 -> 65,0 kg');
+    await expect(page.getByText('ENTRADA', { exact: true })).toBeVisible();
+    await expect(page.getByText(`Lote ${entrada.lote}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(`Entrada de Compra / NF-e (${entrada.notaFiscal})`)).toBeVisible();
   });
 });
