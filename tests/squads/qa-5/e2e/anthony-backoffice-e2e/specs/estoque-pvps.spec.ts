@@ -141,4 +141,84 @@ test.describe('Estoque & PVPS - caminho feliz', { tag: '@estoque' }, () => {
     await expect(page.getByText(`Lote ${entrada.lote}`, { exact: true })).toBeVisible();
     await expect(page.getByText(`Entrada de Compra / NF-e (${entrada.notaFiscal})`)).toBeVisible();
   });
+
+  // Mesmos cenários do saida-pvps.feature da Sprint 1 (@CT01 e @CT02): a saída consome
+  // primeiro o lote que vence primeiro (PVPS - Primeiro que Vence, Primeiro que Sai).
+  test.describe('saída com baixa PVPS', () => {
+    // Dado comum: um insumo com dois lotes, em que o lote da nota vence ANTES do lote de
+    // abertura, embora tenha entrado depois. Assim o teste separa PVPS de "primeiro que entra,
+    // primeiro que sai": se o sistema seguisse a ordem de entrada, baixaria o lote de abertura.
+    const loteDeAbertura = 'L-QA5-01'; // 40 kg, vence daqui a 90 dias
+    const loteQueVencePrimeiro = 'L-QA5-02'; // 25 kg, vence daqui a 30 dias
+    let nomeDoInsumo: string;
+
+    test.beforeEach(async () => {
+      nomeDoInsumo = idDeTeste();
+      await estoque.cadastrarInsumo({
+        nome: nomeDoInsumo,
+        unidade: 'kg',
+        saldo: 40,
+        minimo: 10,
+        validade: dataDaquiA(90),
+        lote: loteDeAbertura,
+      });
+      const gaveta = await estoque.abrirLotesDe(nomeDoInsumo);
+      await estoque.registrarEntradaDeLote(gaveta, {
+        marca: 'Marca QA5',
+        lote: loteQueVencePrimeiro,
+        quantidade: 25,
+        validade: dataDaquiA(30),
+        fornecedor: 'Fornecedor QA5',
+        notaFiscal: `NF-${nomeDoInsumo}`,
+      });
+      await estoque.fecharGaveta(gaveta);
+    });
+
+    test('saída menor que o saldo do lote que vence primeiro baixa só desse lote', async ({
+      page,
+    }) => {
+      // Quando: registro uma saída de 10 kg (o lote que vence primeiro tem 25 kg)
+      const motivo = `Requisição ${idDeTeste()}`;
+      await estoque.registrarSaida(nomeDoInsumo, 10, motivo);
+
+      // Então: o lote que vence primeiro fica com 15 kg, e o de abertura continua com 40 kg
+      const gaveta = await estoque.abrirLotesDe(nomeDoInsumo);
+      await expect(gaveta).toContainText('Saldo Consolidado: 55,0 kg');
+      await expect(estoque.loteNaGaveta(gaveta, loteQueVencePrimeiro)).toContainText('15,0 kg');
+      await expect(estoque.loteNaGaveta(gaveta, loteDeAbertura)).toContainText('40,0 kg');
+
+      // E: o Kardex registra a saída de 10 kg só do lote que vence primeiro
+      await estoque.fecharGaveta(gaveta);
+      await estoque.buscarNoKardex(motivo);
+      await expect(estoque.movimentacoesDoKardex).toHaveCount(1);
+      await expect(estoque.movimentacoesDoKardex).toHaveText('Saldo: 65,0 -> 55,0 kg');
+      await expect(page.getByText('SAIDA', { exact: true })).toBeVisible();
+      await expect(page.getByText(`Lote ${loteQueVencePrimeiro}`, { exact: true })).toBeVisible();
+    });
+
+    test('saída que esgota o lote que vence primeiro continua no próximo lote', async ({
+      page,
+    }) => {
+      // Quando: registro uma saída de 30 kg (o lote que vence primeiro só tem 25 kg)
+      const motivo = `Requisição ${idDeTeste()}`;
+      await estoque.registrarSaida(nomeDoInsumo, 30, motivo);
+
+      // Então: os 25 kg do lote que vence primeiro saem todos, e os 5 kg que faltam saem
+      // do lote de abertura, que fica com 35 kg. O lote esgotado não é conferido aqui:
+      // ele continua na lista com 0,0 kg, o que é uma dúvida para a Sprint 3.
+      const gaveta = await estoque.abrirLotesDe(nomeDoInsumo);
+      await expect(gaveta).toContainText('Saldo Consolidado: 35,0 kg');
+      await expect(estoque.loteNaGaveta(gaveta, loteDeAbertura)).toContainText('35,0 kg');
+
+      // E: o Kardex registra a saída de 30 kg com os dois lotes, na ordem em que foram baixados
+      await estoque.fecharGaveta(gaveta);
+      await estoque.buscarNoKardex(motivo);
+      await expect(estoque.movimentacoesDoKardex).toHaveCount(1);
+      await expect(estoque.movimentacoesDoKardex).toHaveText('Saldo: 65,0 -> 35,0 kg');
+      await expect(page.getByText('SAIDA', { exact: true })).toBeVisible();
+      await expect(
+        page.getByText(`Lote ${loteQueVencePrimeiro}, ${loteDeAbertura}`, { exact: true })
+      ).toBeVisible();
+    });
+  });
 });
