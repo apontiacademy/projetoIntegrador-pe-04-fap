@@ -170,6 +170,22 @@ export class EstoquePage {
     await this.buscaDoKardex.fill(texto);
   }
 
+  /**
+   * Custo médio de um insumo, lido da coluna "Custo Médio" (ex.: "R$ 19,80/kg" vira 19.8).
+   * A coluna só aparece para perfis que veem custos, como a nutricionista: para o estoquista
+   * a quarta coluna é o status, e o método falha avisando isso.
+   */
+  async custoMedioDe(nomeDoInsumo: string): Promise<number> {
+    await this.buscarItem(nomeDoInsumo);
+    await expect(this.linhasDeItens).toHaveCount(1);
+    const texto = await this.linhasDeItens.getByRole('cell').nth(3).innerText();
+    const custo = texto.match(/R\$\s*([\d.]+,\d+)/)?.[1];
+    if (!custo) {
+      throw new Error(`A linha de "${nomeDoInsumo}" não mostra o custo médio (veio "${texto}"). O perfil vê custos?`);
+    }
+    return paraNumero(custo);
+  }
+
   /** Lê o número entre parênteses no nome de um botão, como o 11 de "Vencido (11)". */
   async quantidadeNoBotao(botao: Locator): Promise<number> {
     const texto = await botao.innerText();
