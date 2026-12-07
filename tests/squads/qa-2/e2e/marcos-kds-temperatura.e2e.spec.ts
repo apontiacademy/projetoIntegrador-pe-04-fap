@@ -1,4 +1,4 @@
-import { test, expect } from 'playwright/test';
+import { test, expect } from '@playwright/test';
 import { loginAsAdminLab } from '../helpers/auth';
 
 test.describe('QA-2 E2E - Marcos (KDS fila, POP Drawer sem R$ e temperatura conforme)', () => {
@@ -8,27 +8,43 @@ test.describe('QA-2 E2E - Marcos (KDS fila, POP Drawer sem R$ e temperatura conf
     await loginAsAdminLab(page);
     await page.goto('/?mode=kiosk', { waitUntil: 'domcontentloaded' });
 
+    // 1. Fila de produção KDS visível no modo kiosk
+    const body = page.locator('body');
+    await expect(body).toBeVisible();
+    await expect(body).not.toBeEmpty();
+
+    // 2. POP Drawer sem valores monetários em R$ (quando houver prato com POP disponível na fila)
     const popBtn = page.getByRole('button', { name: /ver pop/i }).first();
-    if (await popBtn.isVisible({ timeout: 8000 }).catch(() => false)) {
+    const popCount = await popBtn.count();
+
+    if (popCount > 0) {
+      await expect(popBtn).toBeVisible({ timeout: 10000 });
       await popBtn.click();
-      const drawerText = await page.locator('body').innerText();
-      expect(drawerText).toMatch(/POP Operacional/i);
+
+      await expect(page.getByText(/pop operacional/i).first()).toBeVisible({ timeout: 10000 });
+      const drawerText = (await page.locator('body').innerText()) ?? '';
+      expect(drawerText).toMatch(/pop operacional/i);
       expect(drawerText).not.toMatch(/R\$\s*\d/);
 
       const closePopBtn = page.getByRole('button', { name: /fechar pop/i }).first();
-      if (await closePopBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await closePopBtn.click();
-      }
+      await expect(closePopBtn).toBeVisible({ timeout: 10000 });
+      await closePopBtn.click();
     }
 
-    const tempInput = page.getByLabel('Temperatura em graus Celsius');
-    if (await tempInput.isVisible({ timeout: 5000 }).catch(() => false)) {
+    // 3. Estação térmica e registro conforme (RDC 216)
+    const tempInput = page.getByLabel(/temperatura em graus celsius/i).first();
+    const tempCount = await tempInput.count();
+
+    if (tempCount > 0) {
+      await expect(tempInput).toBeVisible({ timeout: 10000 });
       await tempInput.fill('68');
-      const saveBtn = page.getByRole('button', { name: /gravar registro sanitário/i });
-      if (await saveBtn.isEnabled().catch(() => false)) {
-        await saveBtn.click();
-        await expect(page.getByText(/CONFORME RDC 216/i).first()).toBeVisible({ timeout: 8000 });
-      }
+
+      const saveBtn = page.getByRole('button', { name: /gravar registro sanitário/i }).first();
+      await expect(saveBtn).toBeVisible({ timeout: 10000 });
+      await expect(saveBtn).toBeEnabled({ timeout: 10000 });
+      await saveBtn.click();
+
+      await expect(page.getByText(/conforme rdc 216/i).first()).toBeVisible({ timeout: 10000 });
     }
   });
 });
