@@ -21,6 +21,13 @@ export interface NovoInsumo {
   lote: string;
 }
 
+/** Campos alterados no formulário "Editar Insumo do Almoxarifado". */
+export interface AlteracaoDeCadastro {
+  minimo: number;
+  localizacao: string;
+  fornecedor: string;
+}
+
 /** Dados preenchidos no formulário "Nova Entrada de Lote (NF-e)". */
 export interface EntradaDeLote {
   marca: string;
@@ -98,6 +105,27 @@ export class EstoquePage {
     // exact: true porque "Lote" também casaria com "Validade Lote".
     await formulario.getByLabel('Lote', { exact: true }).fill(insumo.lote);
     await formulario.getByRole('button', { name: 'Cadastrar Insumo' }).click();
+    await expect(formulario).toBeHidden();
+  }
+
+  /**
+   * Abre o formulário "Editar Insumo do Almoxarifado" pelo botão "Editar Cadastro" da linha.
+   * O formulário já vem com os dados salvos e fica aberto, para dar tempo de conferir.
+   */
+  async abrirEdicaoDe(nomeDoInsumo: string): Promise<Locator> {
+    await this.buscarItem(nomeDoInsumo);
+    await this.linhasDeItens.getByRole('button', { name: 'Editar Cadastro' }).click();
+    const formulario = this.page.getByRole('dialog', { name: 'Editar Insumo do Almoxarifado' });
+    await expect(formulario).toBeVisible();
+    return formulario;
+  }
+
+  /** Altera o mínimo, a localização e o fornecedor no formulário de edição e salva. */
+  async salvarCadastro(formulario: Locator, alteracao: AlteracaoDeCadastro): Promise<void> {
+    await formulario.getByLabel('Estoque Mínimo').fill(String(alteracao.minimo));
+    await formulario.getByLabel('Localização Física').fill(alteracao.localizacao);
+    await formulario.getByLabel('Fornecedor').fill(alteracao.fornecedor);
+    await formulario.getByRole('button', { name: 'Salvar Alterações' }).click();
     await expect(formulario).toBeHidden();
   }
 

@@ -1,5 +1,10 @@
 import { expect, test } from 'playwright/test';
-import { EstoquePage, type EntradaDeLote, type NovoInsumo } from '../pages/estoque.page';
+import {
+  EstoquePage,
+  type AlteracaoDeCadastro,
+  type EntradaDeLote,
+  type NovoInsumo,
+} from '../pages/estoque.page';
 import { dataDaquiA, idDeTeste } from '../support/dados-de-teste';
 
 // Caminhos felizes da tela Estoque & PVPS, com a sessão do estoquista salva pelo setup.
@@ -90,6 +95,66 @@ test.describe('Estoque & PVPS - caminho feliz', { tag: '@estoque' }, () => {
     await expect(page.getByText('ENTRADA', { exact: true })).toBeVisible();
     await expect(page.getByText(`Lote ${insumo.lote}`, { exact: true })).toBeVisible();
     await expect(page.getByText(/^Cadastro Inicial de Estoque \/ Lote de Abertura/)).toBeVisible();
+  });
+
+  // Gerenciamento do cadastro: a edição grava por cima do mesmo insumo (não cria outro), e o
+  // mínimo novo vale na hora para o status, pela mesma regra do filtro Baixo. O saldo fica de
+  // fora: num insumo com lotes o saldo mostrado é a soma dos lotes, e mudar o "Saldo Atual"
+  // no cadastro não tem efeito (dúvida levada à QA Leader).
+  test('editar o cadastro de um insumo atualiza os dados e o status pelo novo estoque mínimo', async ({
+    page,
+  }) => {
+    // Dado: um insumo com 40 kg e mínimo de 10 kg, na situação "Normal"
+    const insumo: NovoInsumo = {
+      nome: idDeTeste(),
+      unidade: 'kg',
+      saldo: 40,
+      minimo: 10,
+      validade: dataDaquiA(90),
+      lote: 'L-QA5-01',
+    };
+    await estoque.cadastrarInsumo(insumo);
+    const totalDeItens = await estoque.quantidadeNoBotao(estoque.abaItens);
+    const baixosAntes = await estoque.quantidadeNoBotao(estoque.filtroBaixo);
+    await estoque.buscarItem(insumo.nome);
+    await expect(estoque.linhasDeItens).toContainText('Normal');
+
+    // E: a alteração do cadastro, com o mínimo novo (50 kg) acima do saldo
+    const alteracao: AlteracaoDeCadastro = {
+      minimo: 50,
+      localizacao: 'Câmara Fria 2',
+      fornecedor: 'Fornecedor QA5',
+    };
+
+    // Quando: abro a edição do insumo
+    const formulario = await estoque.abrirEdicaoDe(insumo.nome);
+
+    // Então: o formulário vem com os dados salvos
+    await expect(formulario.getByLabel('Nome do Insumo')).toHaveValue(insumo.nome);
+    await expect(formulario.getByLabel('Saldo Atual')).toHaveValue(String(insumo.saldo));
+    await expect(formulario.getByLabel('Estoque Mínimo')).toHaveValue(String(insumo.minimo));
+
+    // Quando: altero o mínimo, a localização e o fornecedor e salvo
+    await estoque.salvarCadastro(formulario, alteracao);
+
+    // Então: a aplicação confirma a alteração
+    await expect(page.getByText(`Dados de "${insumo.nome}" atualizados com sucesso!`)).toBeVisible();
+
+    // E: o insumo continua sendo um só, com o saldo e a validade de antes e o mínimo novo
+    await expect(estoque.linhasDeItens).toHaveCount(1);
+    expect(await estoque.lerLinhas()).toEqual([
+      { nome: insumo.nome, validade: insumo.validade, saldo: insumo.saldo, minimo: alteracao.minimo },
+    ]);
+    await expect(estoque.linhasDeItens).toContainText(`${alteracao.localizacao} • ${alteracao.fornecedor}`);
+
+    // E: com o saldo (40 kg) abaixo do mínimo novo (50 kg), o status passa a "Estoque Baixo"
+    // e o filtro Baixo conta um item a mais
+    await expect(estoque.linhasDeItens).toContainText('Estoque Baixo');
+    await expect(estoque.filtroBaixo).toHaveText(`Baixo (${baixosAntes + 1})`);
+
+    // E: o almoxarifado continua com o mesmo total de itens (sem a busca, que filtra o contador)
+    await estoque.buscarItem('');
+    await expect(estoque.abaItens).toHaveText(`Itens (${totalDeItens})`);
   });
 
   // Mesmo cenário do entrada-lote.feature da Sprint 1 ("Registrar a entrada de um lote por
