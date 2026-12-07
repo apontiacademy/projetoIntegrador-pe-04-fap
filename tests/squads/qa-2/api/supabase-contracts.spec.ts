@@ -1,5 +1,5 @@
 import { test, expect } from 'playwright/test';
-import { fetchLabTable } from '../helpers/auth';
+import { LAB_SUPABASE_URL, fetchLabTable } from '../helpers/auth';
 
 const EXPECTED_SCHEMAS: Record<string, string[]> = {
   kitchen_units: ['id', 'name', 'code', 'type', 'address', 'manager_name', 'contact_email', 'status'],
@@ -18,17 +18,20 @@ const EXPECTED_SCHEMAS: Record<string, string[]> = {
 };
 
 test.describe('QA-2 Andre - API Supabase (kitchen_units, ingredients, technical_sheets, daily_menu_plans)', () => {
+  test('deve recusar requisição sem apikey e Authorization', async ({ request }) => {
+    const response = await request.get(`${LAB_SUPABASE_URL}/rest/v1/kitchen_units?select=id&limit=1`);
+
+    expect(response.status()).toBe(401);
+  });
+
   for (const [table, requiredColumns] of Object.entries(EXPECTED_SCHEMAS)) {
     test(`deve validar status, headers e schema da tabela ${table}`, async ({ request }) => {
-      const preferHeader = 'return=representation';
-      const { response, headers } = await fetchLabTable(request, table, preferHeader);
+      const { response } = await fetchLabTable(request, table, 'count=exact');
 
-      expect(headers.apikey).toBeTruthy();
-      expect(headers.Authorization).toMatch(/^Bearer\s+.+/);
-      expect(headers.Prefer).toBe(preferHeader);
-
-      expect(response.status()).toBeGreaterThanOrEqual(200);
-      expect(response.status()).toBeLessThan(300);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('application/json');
+      // Com Prefer: count=exact o servidor devolve o total no content-range (ex.: 0-4/12)
+      expect(response.headers()['content-range']).toMatch(/\/\d+$/);
 
       const body = await response.json();
       expect(Array.isArray(body)).toBe(true);

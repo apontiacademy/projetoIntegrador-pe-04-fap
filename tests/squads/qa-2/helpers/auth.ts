@@ -2,12 +2,10 @@ import { Page, APIRequestContext } from 'playwright/test';
 
 export const LAB_SUPABASE_URL =
   process.env.LAB_SUPABASE_URL ||
-  process.env.VITE_SUPABASE_URL ||
   'https://jwieztnmxcylgpphpqeo.supabase.co';
 
 export const LAB_SUPABASE_ANON_KEY =
   process.env.LAB_SUPABASE_ANON_KEY ||
-  process.env.VITE_SUPABASE_ANON_KEY ||
   'REDACTED_SUPABASE_ANON_KEY';
 
 export const ADMIN_LAB_EMAIL = process.env.LAB_ADMIN_EMAIL || 'admin@gastrolab.com.br';
