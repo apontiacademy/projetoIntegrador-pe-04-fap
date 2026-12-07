@@ -75,17 +75,14 @@ export class FichasTecnicasPage {
     }
     await expect(linhas).toHaveCount(ficha.insumos.length);
     for (const [posicao, insumo] of ficha.insumos.entries()) {
-      const linha = linhas.nth(posicao);
       // A lista de insumos não tem rótulo: é o único combobox da linha.
-      await linha.getByRole('combobox').selectOption({ label: `${insumo.nome} (${insumo.unidade})` });
-      // Os pesos têm só o atributo title ("Peso Bruto" e "Peso Líquido"), que vira o nome acessível.
-      await linha.getByRole('spinbutton', { name: 'Peso Bruto' }).fill(String(insumo.pesoBruto));
-      await linha.getByRole('spinbutton', { name: 'Peso Líquido' }).fill(String(insumo.pesoLiquido));
+      await linhas.nth(posicao).getByRole('combobox').selectOption({ label: `${insumo.nome} (${insumo.unidade})` });
+      await this.preencherPesos(formulario, posicao, insumo);
     }
 
     await formulario.getByLabel('Título da Preparação').fill(ficha.titulo);
     await formulario.getByLabel('Categoria').selectOption(ficha.categoria);
-    await formulario.getByLabel('Rendimento (PAX)').fill(String(ficha.rendimento));
+    await this.preencherRendimento(formulario, ficha.rendimento);
     await formulario.getByLabel('Porção (g)').fill(String(ficha.porcaoEmGramas));
     await formulario.getByLabel('Tempo (min)').fill(String(ficha.tempoEmMinutos));
 
@@ -99,6 +96,37 @@ export class FichasTecnicasPage {
   async criarFicha(formulario: Locator): Promise<void> {
     await formulario.getByRole('button', { name: 'Criar Ficha Técnica' }).click();
     await expect(formulario).toBeHidden();
+  }
+
+  /**
+   * Abre a ficha e clica em "Editar Ficha". O formulário "Editar Ficha Técnica" já vem com os
+   * dados salvos, e a gaveta fecha sozinha.
+   */
+  async abrirEdicao(tituloDaFicha: string): Promise<Locator> {
+    const gaveta = await this.abrirFicha(tituloDaFicha);
+    await gaveta.getByRole('button', { name: 'Editar Ficha' }).click();
+    const formulario = this.page.getByRole('dialog', { name: 'Editar Ficha Técnica' });
+    await expect(formulario).toBeVisible();
+    return formulario;
+  }
+
+  /** Salva o formulário aberto por abrirEdicao e espera ele fechar. */
+  async salvarAlteracoes(formulario: Locator): Promise<void> {
+    await formulario.getByRole('button', { name: 'Salvar Alterações' }).click();
+    await expect(formulario).toBeHidden();
+  }
+
+  /** Preenche o rendimento da ficha, em porções (PAX). */
+  async preencherRendimento(formulario: Locator, porcoes: number): Promise<void> {
+    await formulario.getByLabel('Rendimento (PAX)').fill(String(porcoes));
+  }
+
+  /** Preenche os pesos bruto e líquido de uma linha de insumo do formulário (a primeira é a 0). */
+  async preencherPesos(formulario: Locator, posicao: number, insumo: InsumoDaFicha): Promise<void> {
+    const linha = this.linhasDeInsumo(formulario).nth(posicao);
+    // Os pesos têm só o atributo title ("Peso Bruto" e "Peso Líquido"), que vira o nome acessível.
+    await linha.getByRole('spinbutton', { name: 'Peso Bruto' }).fill(String(insumo.pesoBruto));
+    await linha.getByRole('spinbutton', { name: 'Peso Líquido' }).fill(String(insumo.pesoLiquido));
   }
 
   /**
