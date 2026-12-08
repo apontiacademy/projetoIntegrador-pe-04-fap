@@ -72,3 +72,37 @@ test.describe('QA-2 Marcos - API Supabase (temperature_logs, kds_dish_status, sy
     });
   }
 });
+
+const RANIELLE_SCHEMAS: Record<string, string[]> = {
+  hot_box_deliveries: ['id'],
+  proposal_quotes: ['id'],
+  tenant_configs: ['id'],
+  app_users: ['id'],
+};
+
+test.describe('QA-2 Ranielle - API Supabase (hot_box_deliveries, proposal_quotes, tenant_configs, app_users)', () => {
+  for (const [table, requiredColumns] of Object.entries(RANIELLE_SCHEMAS)) {
+    test(`deve validar status, headers e schema da tabela ${table}`, async ({ request }) => {
+      const preferHeader = 'return=representation';
+      const { response, headers } = await fetchLabTable(request, table, preferHeader);
+
+      expect(headers.apikey).toBeTruthy();
+      expect(headers.Authorization).toMatch(/^Bearer\s+.+/);
+      expect(headers.Prefer).toBe(preferHeader);
+
+      expect(response.status()).toBeGreaterThanOrEqual(200);
+      expect(response.status()).toBeLessThan(300);
+      expect(response.headers()['content-type']).toContain('application/json');
+
+      const body = await response.json();
+      expect(Array.isArray(body)).toBe(true);
+
+      if (body.length > 0) {
+        const sample = body[0];
+        for (const col of requiredColumns) {
+          expect(sample).toHaveProperty(col);
+        }
+      }
+    });
+  }
+});
