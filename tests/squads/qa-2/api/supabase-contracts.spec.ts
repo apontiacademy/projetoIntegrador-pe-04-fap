@@ -17,6 +17,12 @@ const EXPECTED_SCHEMAS: Record<string, string[]> = {
   daily_menu_plans: ['id', 'date_str', 'day_of_week', 'shift', 'planned_pax', 'price_per_pax_contracted'],
 };
 
+const MARCOS_KDS_SCHEMAS: Record<string, string[]> = {
+  temperature_logs: ['id', 'equipment', 'temperature', 'is_compliant'],
+  kds_dish_status: ['id', 'recipe_id', 'status'],
+  system_heartbeat: ['id', 'environment', 'last_ping_at', 'source'],
+};
+
 test.describe('QA-2 Andre - API Supabase (kitchen_units, ingredients, technical_sheets, daily_menu_plans)', () => {
   test('deve recusar requisição sem apikey e Authorization', async ({ request }) => {
     const response = await request.get(`${LAB_SUPABASE_URL}/rest/v1/kitchen_units?select=id&limit=1`);
@@ -30,7 +36,28 @@ test.describe('QA-2 Andre - API Supabase (kitchen_units, ingredients, technical_
 
       expect(response.ok()).toBe(true);
       expect(response.headers()['content-type']).toContain('application/json');
-      // Com Prefer: count=exact o servidor devolve o total no content-range (ex.: 0-4/12)
+      expect(response.headers()['content-range']).toMatch(/\/\d+$/);
+
+      const body = await response.json();
+      expect(Array.isArray(body)).toBe(true);
+
+      if (body.length > 0) {
+        const sample = body[0];
+        for (const col of requiredColumns) {
+          expect(sample).toHaveProperty(col);
+        }
+      }
+    });
+  }
+});
+
+test.describe('QA-2 Marcos - API Supabase (temperature_logs, kds_dish_status, system_heartbeat)', () => {
+  for (const [table, requiredColumns] of Object.entries(MARCOS_KDS_SCHEMAS)) {
+    test(`deve validar status, headers e schema da tabela ${table}`, async ({ request }) => {
+      const { response } = await fetchLabTable(request, table, 'count=exact');
+
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('application/json');
       expect(response.headers()['content-range']).toMatch(/\/\d+$/);
 
       const body = await response.json();
