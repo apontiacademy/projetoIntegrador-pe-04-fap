@@ -1,11 +1,11 @@
 # language: pt
 Funcionalidade: KDS Chão de Fábrica (Dark-First) — Fila por Praça, POP sem R$, Balança e Termometria RDC 216
-  Como Cozinheiro Líder (PIN 8100) ou Operadora de Balança/Copa (PIN 8200)
+  Como Cozinheiro Líder ou Operadora de Balança/Copa
   Quero visualizar a fila de produção por praça, consultar o POP escalonado sem valores financeiros e registrar temperaturas
   Para executar a produção com segurança sanitária e sem exposição de dados sigilosos
 
   Contexto:
-    Dado que estou autenticado no Terminal KDS Chão de Fábrica com o perfil "cozinheiro" (PIN 8100)
+    Dado que estou autenticado no Terminal KDS Chão de Fábrica com um perfil operacional de cozinha
     E o tema visual ativo do terminal é Dark-First
 
   @caminho-feliz @kds-fila
