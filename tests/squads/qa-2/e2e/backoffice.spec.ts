@@ -41,3 +41,52 @@ test('deve acessar o modulo de Balanca cubas (GN) e Grupo Alimentar', async ({ p
 });
 });
 
+
+test.describe('QA-2 Ranielle - Explosao de Compras, Importacao XML NF-e e Auditoria Kardex', () => {
+  test('deve acessar o modulo de Compras e Explosao de Compras no Backoffice', async ({ page }) => {
+    await loginAsAdminLab(page);
+
+    const comprasNav = page
+      .getByRole('button', { name: /card[aá]pio.*compras|compras|explos[aã]o/i })
+      .or(page.getByRole('link', { name: /card[aá]pio.*compras|compras|explos[aã]o/i }));
+    await comprasNav.first().click();
+
+    await expect(
+      page.getByText(/card[aá]pio|compras|explos[aã]o|planejamento/i).first()
+    ).toBeVisible();
+  });
+
+  test('deve abrir o fluxo de Importacao XML NF-e no Backoffice', async ({ page }) => {
+    await loginAsAdminLab(page);
+
+    const estoqueNav = page
+      .getByRole('button', { name: /estoque.*pvps|estoque/i })
+      .or(page.getByRole('link', { name: /estoque.*pvps|estoque/i }));
+    await estoqueNav.first().click();
+
+    const importarBtn = page.getByRole('button', { name: /importar|xml|nf-e/i }).first();
+    await importarBtn.click();
+
+    await expect(
+      page.getByText(/xml|nf-e|importa[cç][aã]o|lote/i).first()
+    ).toBeVisible();
+  });
+
+  test('deve acessar a auditoria Kardex no Backoffice', async ({ page }) => {
+    await loginAsAdminLab(page);
+
+    const estoqueNav = page
+      .getByRole('button', { name: /estoque.*pvps|estoque/i })
+      .or(page.getByRole('link', { name: /estoque.*pvps|estoque/i }));
+    await estoqueNav.first().click();
+
+    const kardexTab = page.getByRole('button', { name: /kardex/i }).first();
+    await kardexTab.click();
+
+    await expect(
+      page
+        .getByText(/kardex|movimenta[cç][aã]o|nenhuma movimenta[cç][aã]o/i)
+        .first()
+    ).toBeVisible();
+  });
+});
