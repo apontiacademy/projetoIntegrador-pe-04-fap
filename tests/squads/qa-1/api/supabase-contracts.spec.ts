@@ -124,30 +124,49 @@ test.describe('QA-1 - Contrato das 15 tabelas operacionais', () => {
     });
 
     for (const [nomeTabela, campos] of Object.entries(tabelas)) {
-      test(`deve verificar os campos da tabela ${nomeTabela}`, async ({ request }) => {
-        expect(campos.length).toBeGreaterThan(0);
-        expect(campos).toContain('id');
-        expect(new Set(campos).size).toBe(campos.length);
+  test(`deve verificar os campos da tabela ${nomeTabela}`, async ({ request }) => {
+    expect(campos.length).toBeGreaterThan(0);
+    expect(campos).toContain('id');
+    expect(new Set(campos).size).toBe(campos.length);
 
-        const resposta = await request.get(
-          `${urlSupabase}/rest/v1/${nomeTabela}`,
-          {
-            params: {
-              select: campos.join(','),
-              limit: '0'
-            },
-            headers: headersSupabase
-          }
-        );
+    const resposta = await request.get(
+      `${urlSupabase}/rest/v1/${nomeTabela}`,
+      {
+        params: {
+          select: campos.join(','),
+          limit: '1'
+        },
+        headers: headersSupabase
+      }
+    );
 
-        const erro = resposta.ok() ? '' : await resposta.text();
+    const erro = resposta.ok() ? '' : await resposta.text();
 
+    expect(
+      resposta.status(),
+      `Erro na tabela ${nomeTabela}: ${erro}`
+    ).toBe(200);
+
+    const dados = await resposta.json();
+
+    expect(Array.isArray(dados)).toBe(true);
+
+    if (dados.length > 0) {
+      const registro = dados[0];
+
+      for (const campo of campos) {
+        expect(registro).toHaveProperty(campo);
+      }
+
+      for (const valor of Object.values(registro)) {
         expect(
-          resposta.status(),
-          `Erro na tabela ${nomeTabela}: ${erro}`
-        ).toBe(200);
-      });
+          valor === null ||
+          ['string', 'number', 'boolean', 'object'].includes(typeof valor)
+        ).toBe(true);
+      }
     }
+  });
+}
 
     test('deve validar os dados de desperdício com Cubas', async ({ request }) => {
       const resposta = await request.get(
@@ -178,5 +197,78 @@ test.describe('QA-1 - Contrato das 15 tabelas operacionais', () => {
       expect(typeof registro.food_group).toBe('string');
       expect(typeof registro.total_loss_brl).toBe('number');
     });
+     });
+
+    // testar validacao do status code, headers e respostas (feito por debora)
+      test('deve consultar uma tabela do Supabase HML e validar os dados', async ({ request }) => {
+      const headers = {
+        ...headersSupabase,
+        Prefer: 'count=exact'
+      };
+
+      expect(urlSupabase).toBe('https://jwieztnmxcylgpphpqeo.supabase.co');
+        // garante que os testes estão apontando para HML
+      const response = await request.get(
+        `${urlSupabase}/rest/v1/temperature_logs?select=*&limit=1`,
+        { headers }
+      );
+      // validação do status
+      expect([200, 206]).toContain(response.status());
+      // validação dos headers 
+      expect(response.headers()['content-type']).toContain('application/json');
+      // validação do content-range (se existir)
+      expect(response.headers()['content-range']).toBeDefined();
+
+      // validação da estrutura do response
+      const body = await response.json();
+
+      // validação se o body é um array
+      expect(Array.isArray(body)).toBe(true);
+
+      if (body.length > 0) {
+        const registro = body[0];
+
+        expect(typeof registro).toBe('object');
+        expect(registro).not.toBeNull();
+
+        // validação dos tipos dos campos, caso exista algum registro
+
+        for (const [campo, valor] of Object.entries(registro)) {
+          expect(campo).toBeTruthy();
+
+          expect(
+            valor === null ||
+            ['string', 'number', 'boolean'].includes(typeof valor)
+          ).toBe(true);
+        }
+      }
+    });
+    
+       test('deve configurar corretamente os headers da requisição', () => {
+      const headers = {
+        ...headersSupabase,
+        Prefer: 'count=exact'
+      };
+
+      expect(headers.apikey).toBe(SUPABASE_KEY);
+      expect(headers.Authorization).toBe(`Bearer ${SUPABASE_KEY}`);
+      expect(headers.Prefer).toBe('count=exact');
+    });
+
+    test('deve rejeitar uma chave de autenticação inválida', async ({ request }) => {
+      const response = await request.get(
+        `${urlSupabase}/rest/v1/temperature_logs?select=*&limit=1`,
+        {
+          headers: {
+            apikey: 'chave-invalida',
+            Authorization: 'Bearer chave-invalida'
+          }
+        }
+      );
+
+      // validação da rejeição da autenticação
+      expect([401, 403]).toContain(response.status());
+    });
   });
-});
+
+
