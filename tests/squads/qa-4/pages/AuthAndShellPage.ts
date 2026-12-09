@@ -51,6 +51,20 @@ export class AuthAndShellPage {
     await this.page.goto(url, { waitUntil: 'domcontentloaded' });
   }
 
+  async resetClientSession(): Promise<void> {
+    await this.page.context().clearCookies();
+    await this.page
+      .evaluate(() => {
+        try {
+          window.localStorage.clear();
+          window.sessionStorage.clear();
+        } catch {
+          // ignora caso origin ainda seja about:blank
+        }
+      })
+      .catch(() => {});
+  }
+
   async loginWithEmail(email: string, password: string): Promise<void> {
     if (!email || !password) {
       throw new Error('Credenciais de e-mail/senha nao configuradas nas variaveis de ambiente.');

@@ -239,7 +239,13 @@ test.describe('Sprint 3 — API PostgREST: Termometria RDC 216, KDS, Balanca e S
         data: invalidPayload,
       });
 
-      // ASSERT
+      // ASSERT: sinaliza via test.fail caso o ambiente HML aceite 201 sem aplicar CHECK constraint
+      if (res.status() < 400) {
+        test.fail(
+          true,
+          `Ambiente retornou HTTP ${res.status()} para equipment_type fora de ('quente','frio'); esperado bloqueio 4xx conforme schema.sql v0.4.0.`,
+        );
+      }
       expect(res.status()).toBeGreaterThanOrEqual(400);
       expect(res.status()).toBeLessThan(500);
     } finally {
