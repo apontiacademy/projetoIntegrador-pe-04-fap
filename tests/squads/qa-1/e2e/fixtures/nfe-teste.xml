@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35261212345678000190550010000012341000012349" versao="4.00">
+      <ide>
+        <cUF>35</cUF>
+        <cNF>00001234</cNF>
+        <natOp>Venda de mercadoria</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>1234</nNF>
+        <dhEmi>2026-12-08T09:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+      </ide>
+      <emit>
+        <CNPJ>12345678000190</CNPJ>
+        <xNome>Frigorifico Teste E2E LTDA</xNome>
+      </emit>
+      <dest>
+        <CNPJ>98765432000110</CNPJ>
+        <xNome>GastroLab Teste</xNome>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>CARNE001</cProd>
+          <xProd>Fraldinha Bovina Resfriada</xProd>
+          <NCM>02013000</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>KG</uCom>
+          <qCom>25.0000</qCom>
+          <vUnCom>32.0000</vUnCom>
+          <vProd>800.00</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>CARNE002</cProd>
+          <xProd>Peito de Frango Resfriado</xProd>
+          <NCM>02071200</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>KG</uCom>
+          <qCom>40.0000</qCom>
+          <vUnCom>12.5000</vUnCom>
+          <vProd>500.00</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vProd>1300.00</vProd>
+          <vNF>1300.00</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+</nfeProc>
