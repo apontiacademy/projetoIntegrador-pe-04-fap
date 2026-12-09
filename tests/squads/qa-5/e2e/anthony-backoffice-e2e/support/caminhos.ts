@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 /** Pasta raiz do squad (tests/squads/qa-5/), onde fica o playwright.config.ts. */
 const PASTA_SQUAD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
-/**
- * Sessão do Backoffice, gerada pelo projeto "setup-backoffice".
- * Contém dados de sessão, por isso a pasta .auth/ fica fora do Git.
- */
+// As sessões contêm dados de login, por isso a pasta .auth/ fica fora do Git.
+
+/** Sessão do Backoffice com o perfil estoquista, gerada pelo projeto "setup-backoffice". */
 export const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
+
+/** Sessão do Backoffice com o perfil nutricionista, gerada pelo projeto "setup-nutricionista". */
+export const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
