@@ -51,6 +51,7 @@ test.describe('Sprint 2 — KDS e Produção (POM)', () => {
     await shell.abrirEstacao('Balança Desperdício');
 
     await balanca.selecionarCategoria('Sobra Limpa');
+    await balanca.selecionarModoPesoDireto();
     await balanca.adicionarPesoRapido('+2 kg');
     await balanca.registrarPesagemEValidarSucesso();
     await shell.validarZeroValoresFinanceiros();
