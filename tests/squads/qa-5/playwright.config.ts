@@ -126,10 +126,19 @@ export default defineConfig({
         storageState: SESSAO_NUTRICIONISTA,
       },
     },
+    {
+      // Caminhos felizes do KDS e Produção (Kalleby).
+      name: 'e2e-kds',
+      testDir: './e2e/kalleby-KDS-Producao-E2E/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
     // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
     // support/ e specs/, como a do Backoffice) e copie um dos itens acima com testDir apontando
     // para ela. Se precisar de outro login, crie um setup próprio que salve a sessão num arquivo
-    // próprio dentro de .auth/. Próximo previsto: "e2e-kds" → e2e/<nome>-kds-e2e/, com login por PIN.
+    // próprio dentro de .auth/.
     // Os contratos de API (api/) rodam com node:test e não usam esta config.
   ],
 });
