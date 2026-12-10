@@ -7,13 +7,14 @@
  *
  * Como rodar, a partir da raiz do repositório:
  *   npx playwright test --config tests/squads/qa-5/playwright.config.ts
- *   (opcionais: --project <nome>, --grep @smoke, --headed, --ui, --debug)
+ *   (opcionais: --project <nome>, --grep "@smoke", --headed, --ui, --debug)
+ *   No PowerShell a tag precisa de aspas: sem elas, o @ é lido como variável.
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from 'playwright/test';
-import { SESSAO_BACKOFFICE } from './e2e/anthony-backoffice-e2e/support/caminhos';
+import { SESSAO_BACKOFFICE, SESSAO_NUTRICIONISTA } from './e2e/anthony-backoffice-e2e/support/caminhos';
 
 // Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
 const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
@@ -81,7 +82,7 @@ export default defineConfig({
 
   projects: [
     {
-      // Faz o login do Backoffice uma vez e salva a sessão para os testes do Backoffice.
+      // Faz o login do Backoffice (perfil estoquista) uma vez e salva a sessão para os testes do Backoffice.
       name: 'setup-backoffice',
       testDir: './e2e/anthony-backoffice-e2e/setup',
       testMatch: 'backoffice.setup.ts',
@@ -92,14 +93,37 @@ export default defineConfig({
       },
     },
     {
-      // Caminhos felizes do Backoffice (Integrante 3).
+      // Caminhos felizes do Backoffice (Integrante 3) com o perfil estoquista.
       name: 'e2e-backoffice',
       testDir: './e2e/anthony-backoffice-e2e/specs',
       testMatch: '**/*.spec.ts',
+      // As fichas técnicas precisam de outro perfil e rodam no projeto da nutricionista, abaixo.
+      testIgnore: 'fichas-tecnicas.spec.ts',
       dependencies: ['setup-backoffice'],
       use: {
         ...devices['Desktop Chrome'],
         storageState: SESSAO_BACKOFFICE,
+      },
+    },
+    {
+      // Login do Backoffice com o perfil nutricionista (o estoquista não vê as fichas técnicas).
+      name: 'setup-nutricionista',
+      testDir: './e2e/anthony-backoffice-e2e/setup',
+      testMatch: 'nutricionista.setup.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'off',
+      },
+    },
+    {
+      // Caminhos felizes das fichas técnicas (Integrante 3) com o perfil nutricionista.
+      name: 'e2e-backoffice-nutricionista',
+      testDir: './e2e/anthony-backoffice-e2e/specs',
+      testMatch: 'fichas-tecnicas.spec.ts',
+      dependencies: ['setup-nutricionista'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: SESSAO_NUTRICIONISTA,
       },
     },
     {
@@ -111,7 +135,10 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
       },
     },
-    // Próximos previstos:
-    //   "api" → contratos PostgREST em api/
+    // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
+    // support/ e specs/, como a do Backoffice) e copie um dos itens acima com testDir apontando
+    // para ela. Se precisar de outro login, crie um setup próprio que salve a sessão num arquivo
+    // próprio dentro de .auth/.
+    // Os contratos de API (api/) rodam com node:test e não usam esta config.
   ],
 });
