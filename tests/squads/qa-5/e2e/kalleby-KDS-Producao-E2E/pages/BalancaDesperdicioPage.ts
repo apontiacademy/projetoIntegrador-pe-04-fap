@@ -9,12 +9,24 @@ export class BalancaDesperdicioPage {
   readonly seletorReceita: Locator;
   readonly botaoRegistrarPesagem: Locator;
   readonly botaoZerar: Locator;
+  readonly botaoModoPesoDireto: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.seletorReceita = page.getByLabel(/2\. preparação \/ item pesado na balança/i);
     this.botaoRegistrarPesagem = page.getByRole('button', { name: /registrar pesagem/i });
     this.botaoZerar = page.getByRole('button', { name: /zerar balança/i });
+    this.botaoModoPesoDireto = page.getByRole('button', { name: /peso direto \(kg\)/i });
+  }
+
+  // A tela abre em "Modo Cubas (GN)". Os atalhos "+N kg" e o teclado numérico
+  // só existem em "Peso Direto (kg)", então o modo precisa ser trocado antes.
+  async selecionarModoPesoDireto() {
+    await this.botaoModoPesoDireto.click();
+    // Aguarda o modo realmente trocar antes de interagir com os controles dele.
+    await expect(
+      this.page.getByRole('button', { name: '+1 kg', exact: true })
+    ).toBeVisible();
   }
 
   async selecionarCategoria(categoria: CategoriaPerda) {
