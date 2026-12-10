@@ -135,6 +135,29 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
       },
     },
+    {
+      // Segurança, RBAC e PIN (Integrante 5). Cada teste entra por PIN no próprio contexto: sem setup nem sessão salva.
+      name: 'e2e-seguranca',
+      testDir: './e2e/lider-seguranca-rbac-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      grep: /^(?!.*@mobile)/,
+      use: {
+        ...devices['Desktop Chrome'],
+        // O trace grava o que é digitado. Aqui só digitamos PINs e senhas de teste inválidas, mas o padrão do squad é não gravar.
+        trace: 'off',
+      },
+    },
+    {
+      // Os mesmos specs, só os testes marcados com @mobile (viewport 390x844 definido dentro do spec).
+      name: 'e2e-seguranca-mobile',
+      testDir: './e2e/lider-seguranca-rbac-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      grep: /@mobile/,
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'off',
+      },
+    },
     // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
     // support/ e specs/, como a do Backoffice) e copie um dos itens acima com testDir apontando
     // para ela. Se precisar de outro login, crie um setup próprio que salve a sessão num arquivo
