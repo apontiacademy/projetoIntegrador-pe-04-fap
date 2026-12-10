@@ -18,5 +18,3 @@ Este pacote estrutura a **Sprint 3** do **Squad QA-4** para o **GastroCore ERP v
 2. Execute a suite da Sprint 3:
    ```bash
    npx playwright test --config tests/squads/qa-4/playwright.config.ts
-   ```
-3. Envie alteracoes apenas via **Fork / Pull Request** mirando a branch `staging` a partir de branch `sprint-3/qa-4/<tema-ou-membro>`.
