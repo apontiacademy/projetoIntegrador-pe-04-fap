@@ -1,13 +1,3 @@
-# Gate de testes do squad QA-5 (Sprint 2): unitários + contratos de API + E2E de segurança/RBAC/PIN.
-#
-# ATENÇÃO — este arquivo fica em tests/squads/qa-5/ci/ de propósito: o checklist do PR proíbe alterar
-# arquivos globais da raiz (inclui .github/workflows/). Ele NÃO roda aqui. Para ativar, o Tech Lead
-# (@alisonmelo ou @admcesic) aprova e copia para .github/workflows/qa-5-gate.yml num PR separado.
-#
-# Segredos necessários em Settings > Secrets and variables > Actions (criados pelo Tech Lead):
-#   SUPABASE_HML_URL, SUPABASE_HML_ANON_KEY  -> só para o job "api" (Supabase HML; nunca PRD)
-# O job "e2e-seguranca" não precisa de segredo: entra por PIN (os PINs são públicos no SRS).
-
 name: QA-5 Gate (Unit + API + E2E Segurança)
 
 on:
