@@ -1,5 +1,5 @@
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'playwright/test';
 import process from 'node:process';
 
 // Carrega as credenciais do arquivo .env.local
