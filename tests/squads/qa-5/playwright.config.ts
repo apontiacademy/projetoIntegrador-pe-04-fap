@@ -140,7 +140,7 @@ export default defineConfig({
     {
       // Segurança, RBAC e PIN (Integrante 5). Cada teste entra por PIN no próprio contexto: sem setup nem sessão salva.
       name: 'e2e-seguranca',
-      testDir: './e2e/lider-seguranca-rbac-e2e/specs',
+      testDir: './e2e/carla-seguranca-rbac-e2e/specs',
       testMatch: '**/*.spec.ts',
       grep: /^(?!.*@mobile)/,
       use: {
@@ -152,7 +152,7 @@ export default defineConfig({
     {
       // Os mesmos specs, só os testes marcados com @mobile (viewport 390x844 definido dentro do spec).
       name: 'e2e-seguranca-mobile',
-      testDir: './e2e/lider-seguranca-rbac-e2e/specs',
+      testDir: './e2e/carla-seguranca-rbac-e2e/specs',
       testMatch: '**/*.spec.ts',
       grep: /@mobile/,
       use: {
