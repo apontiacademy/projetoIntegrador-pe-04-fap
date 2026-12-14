@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { openLabApi } from '../lab-api';
+
+type Kind = 'string' | 'number' | 'boolean' | 'timestamp';
+type Column = Kind | `${Kind}?` | readonly string[];
+
+// OpenAPI v0.4.0 com as colunas adicionais e a nulabilidade do schema.sql.
+const contracts: Record<string, Record<string, Column>> = {
+  waste_records: {
+    id: 'string', unit_id: 'string', timestamp: 'string', period: 'string',
+    operation_type: 'string', unit_name: 'string',
+    category: ['pre_preparo', 'sobra_limpa', 'resto_ingesto'],
+    item_or_recipe_name: 'string', weight_kg: 'number', gastronorm_count: 'number?',
+    weight_per_gastronorm_kg: 'number?', food_group: 'string?',
+    estimated_cost_per_kg: 'number', total_loss_brl: 'number', reason: 'string',
+    reported_by: 'string', action_taken: 'string?', created_at: 'timestamp?',
+  },
+  temperature_logs: {
+    id: 'string', unit_id: 'string?', equipment: 'string',
+    equipment_type: ['quente', 'frio'], temperature: 'number', is_compliant: 'boolean',
+    time_str: 'string', shift: 'string', recorded_at: 'timestamp?',
+  },
+  system_heartbeat: {
+    id: 'string', environment: 'string', last_ping_at: 'timestamp', source: 'string',
+  },
+};
+
+test.describe('contratos de pesagem, termometria e heartbeat', () => {
+  for (const [table, columns] of Object.entries(contracts)) {
+    test(`GET /rest/v1/${table} respeita paginação e schema v0.4.0`, async () => {
+      const api = await openLabApi();
+      try {
+        const select = Object.keys(columns).join(',');
+        const response = await api.get(`/rest/v1/${table}`, {
+          headers: { Prefer: 'count=exact' },
+          params: { select, limit: 5 },
+        });
+        expect([200, 206], `HTTP em ${table}`).toContain(response.status());
+        expect(response.headers()['content-type']).toMatch(/^application\/json\b/i);
+        const range = response.headers()['content-range'];
+        expect(range, 'resposta a Prefer: count=exact').toMatch(/\/\d+$/);
+
+        const rows = await response.json() as Record<string, unknown>[];
+        expect(Array.isArray(rows)).toBe(true);
+        expect(rows.length, 'é necessária uma amostra HML para validar tipos').toBeGreaterThan(0);
+        const total = Number(range.split('/')[1]);
+        expect(rows).toHaveLength(Math.min(total, 5));
+        expect(response.status(), 'status para página completa ou parcial').toBe(total > 5 ? 206 : 200);
+        for (const row of rows) {
+          expect(Object.keys(row).sort()).toEqual(Object.keys(columns).sort());
+          for (const [name, kind] of Object.entries(columns)) {
+            const value = row[name];
+            if (typeof kind !== 'string') {
+              expect(kind, `${table}.${name}`).toContain(value);
+              continue;
+            }
+            if (kind.endsWith('?') && value === null) continue;
+            const type = kind.replace(/\?$/, '');
+            expect(typeof value, `${table}.${name}`).toBe(type === 'timestamp' ? 'string' : type);
+            if (type === 'timestamp') {
+              expect(Number.isFinite(Date.parse(String(value))), `${table}.${name}`).toBe(true);
+            }
+          }
+        }
+
+        const filtered = await api.get(`/rest/v1/${table}`, {
+          params: { select, id: `eq.${rows[0].id}` },
+        });
+        expect(filtered.status(), 'status documentado para a leitura de um registro').toBe(200);
+        expect(await filtered.json()).toEqual([rows[0]]);
+      } finally {
+        await api.dispose();
+      }
+    });
+  }
+});
