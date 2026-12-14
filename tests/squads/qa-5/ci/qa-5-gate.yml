@@ -58,6 +58,11 @@ jobs:
           fi
       - name: node:test dos contratos
         run: node --test tests/squads/qa-5/api/gustavo-contratos-api/contracts/*.spec.mjs
+      - name: Playwright dos contratos OpenAPI v0.4.0
+        run: >
+          npx playwright test
+          --config tests/squads/qa-5/playwright.config.ts
+          --project api-contracts
 
   e2e-seguranca:
     name: E2E Segurança, RBAC e PIN (Playwright)
@@ -85,6 +90,49 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-qa-5
+          path: |
+            tests/squads/qa-5/playwright-report/
+            tests/squads/qa-5/test-results/
+          retention-days: 7
+          if-no-files-found: warn
+
+  e2e-happy-path:
+    name: E2E Backoffice e KDS (Lab)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      E2E_BASE_URL: ${{ github.event.inputs.base_url || 'https://lab.gastrocore.cesic.com.br' }}
+      E2E_ADMIN_EMAIL: admin@gastrolab.com.br
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      E2E_KDS_CHEF_EMAIL: chef@gastrolab.com.br
+      E2E_KDS_CHEF_PASSWORD: ${{ secrets.E2E_KDS_CHEF_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Verifica as credenciais de teste do Lab
+        run: |
+          if [ -z "$E2E_ADMIN_PASSWORD" ] || [ -z "$E2E_KDS_CHEF_PASSWORD" ]; then
+            echo "::error::Configure E2E_ADMIN_PASSWORD e E2E_KDS_CHEF_PASSWORD como secrets do repositório."
+            exit 1
+          fi
+      - name: Instala o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright — fluxos felizes do Backoffice e KDS
+        run: >
+          npx playwright test
+          --config tests/squads/qa-5/playwright.config.ts
+          --project e2e-happy-path-backoffice
+          --project e2e-happy-path-kds
+      - name: Publica o relatório e as evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-happy-path-qa-5
           path: |
             tests/squads/qa-5/playwright-report/
             tests/squads/qa-5/test-results/
