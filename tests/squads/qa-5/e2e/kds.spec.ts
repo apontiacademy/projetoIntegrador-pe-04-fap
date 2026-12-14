@@ -37,7 +37,7 @@ test.describe('Sprint 2 — KDS e Produção no Lab', () => {
     await balanca.selecionarCategoria('Sobra Limpa');
     await balanca.selecionarGrupoAlimentar('Bovino');
     await balanca.selecionarQuantidadeCubas('3');
-    await balanca.selecionarPesoPorCuba('4');
+    await balanca.selecionarPesoPorCuba('4 kg');
 
     await expect(page.getByText('Bovino', { exact: true }).last()).toBeVisible();
     await expect(page.getByText('3 cuba(s) × 4,0 kg/cuba', { exact: true })).toBeVisible();

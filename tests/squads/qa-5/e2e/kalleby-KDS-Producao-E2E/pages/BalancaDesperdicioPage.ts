@@ -4,7 +4,7 @@ export type CategoriaPerda = 'Pré-Preparo' | 'Sobra Limpa' | 'Resto Ingesto';
 export type PesoRapido = '+0,5 kg' | '+1 kg' | '+2 kg' | '+5 kg';
 export type DigitoBalanca = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',';
 export type QuantidadeCubas = '1' | '2' | '3' | '4' | '5';
-export type PesoPorCuba = '2' | '2,5' | '3' | '4' | '5';
+export type PesoPorCuba = '2 kg' | '2,5 kg' | '3 kg' | '4 kg' | '5 kg';
 
 export class BalancaDesperdicioPage {
   readonly page: Page;
