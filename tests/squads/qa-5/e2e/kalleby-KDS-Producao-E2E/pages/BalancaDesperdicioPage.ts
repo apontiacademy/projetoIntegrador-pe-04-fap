@@ -3,6 +3,8 @@ import { expect, Locator, Page } from 'playwright/test';
 export type CategoriaPerda = 'Pré-Preparo' | 'Sobra Limpa' | 'Resto Ingesto';
 export type PesoRapido = '+0,5 kg' | '+1 kg' | '+2 kg' | '+5 kg';
 export type DigitoBalanca = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',';
+export type QuantidadeCubas = '1' | '2' | '3' | '4' | '5';
+export type PesoPorCuba = '2' | '2,5' | '3' | '4' | '5';
 
 export class BalancaDesperdicioPage {
   readonly page: Page;
@@ -27,6 +29,31 @@ export class BalancaDesperdicioPage {
     await expect(
       this.page.getByRole('button', { name: '+1 kg', exact: true })
     ).toBeVisible();
+  }
+
+  async selecionarModoCubas() {
+    await this.page.getByRole('button', { name: 'Modo Cubas (GN)', exact: true }).click();
+    await expect(this.page.getByText('Peso Total Calculado por Cubas')).toBeVisible();
+  }
+
+  async selecionarGrupoAlimentar(grupo: string) {
+    await this.page.getByRole('button', { name: grupo, exact: true }).click();
+  }
+
+  async selecionarQuantidadeCubas(quantidade: QuantidadeCubas) {
+    await this.page
+      .getByText('Quantidade de Cubas (GN)', { exact: true })
+      .locator('..')
+      .getByRole('button', { name: quantidade, exact: true })
+      .click();
+  }
+
+  async selecionarPesoPorCuba(peso: PesoPorCuba) {
+    await this.page
+      .getByText('Peso Médio por Cuba (kg)', { exact: true })
+      .locator('..')
+      .getByRole('button', { name: peso, exact: true })
+      .click();
   }
 
   async selecionarCategoria(categoria: CategoriaPerda) {
