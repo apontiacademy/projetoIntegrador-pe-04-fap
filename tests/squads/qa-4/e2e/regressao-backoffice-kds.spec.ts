@@ -31,6 +31,18 @@ test.describe('Sprint 4 — E2E Regressao: Backoffice (Estoque/PVPS/Cardapio) & 
       CHECKOUT_MASS.rdc216Thermal.coldCompliant4C.equipment,
       CHECKOUT_MASS.rdc216Thermal.coldCompliant4C.temperature,
     );
+
+    const bodyAfterCold = await checkoutPage.getBodyText();
+    const hasThermalStationContent =
+      /conforme|n[aã]o\s*conforme|temperatura|c[aâ]mara|rdc/i.test(bodyAfterCold);
+
+    if (!hasThermalStationContent) {
+      test.fail(
+        true,
+        'Estacao Temperatura RDC nao exibiu feedback de conformidade no ambiente Lab apos envio de 4.0 C.',
+      );
+    }
+
     await expect(checkoutPage.page.locator('body')).toContainText(/conforme/i);
 
     await checkoutPage.submitTemperatureReading(

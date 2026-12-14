@@ -1,9 +1,5 @@
 import { Locator, Page } from '@playwright/test';
 
-/**
- * Page Object Model (POM) puro sem assercoes `expect` internas.
- * Encapsula interacoes dos fluxos de Login Dual-Shell, Backoffice, KDS, Termometria, Balanca e Despensa.
- */
 export class CheckoutPage {
   readonly page: Page;
   readonly emailInput: Locator;
@@ -19,8 +15,6 @@ export class CheckoutPage {
   readonly wasteStationNav: Locator;
   readonly pantryStationNav: Locator;
   readonly inventoryNav: Locator;
-  readonly menuPlanNav: Locator;
-  readonly hotBoxNav: Locator;
   readonly equipmentInput: Locator;
   readonly temperatureInput: Locator;
   readonly saveTemperatureButton: Locator;
@@ -61,26 +55,26 @@ export class CheckoutPage {
       '[role="dialog"], aside[data-state="open"], [class*="drawer" i][class*="open" i], [data-testid*="drawer" i]',
     );
     this.thermalStationNav = page
-      .locator('button:has-text("Termometria"), a:has-text("Termometria"), [data-testid*="thermal" i]')
+      .locator(
+        'button:has-text("Temperatura RDC"), button:has-text("Termometria"), a:has-text("Temperatura RDC"), a:has-text("Termometria"), [data-testid*="thermal" i]',
+      )
       .first();
     this.wasteStationNav = page
-      .locator('button:has-text("Balança"), button:has-text("Balanca"), a:has-text("Balança")')
+      .locator(
+        'button:has-text("Balança Desperdício"), button:has-text("Balança"), button:has-text("Balanca"), a:has-text("Balança")',
+      )
       .first();
     this.pantryStationNav = page
-      .locator('button:has-text("Despensa"), a:has-text("Despensa"), [data-testid*="pantry" i]')
+      .locator(
+        'button:has-text("Despensa Rápida"), button:has-text("Despensa"), a:has-text("Despensa"), [data-testid*="pantry" i]',
+      )
       .first();
     this.inventoryNav = page
       .locator('button:has-text("Estoque"), a:has-text("Estoque & PVPS")')
       .first();
-    this.menuPlanNav = page
-      .locator('button:has-text("Cardápio"), a:has-text("Cardápio & Compras")')
-      .first();
-    this.hotBoxNav = page
-      .locator('button:has-text("Hot Box"), a:has-text("Expedição Hot Box")')
-      .first();
     this.equipmentInput = page
       .locator(
-        'select[name*="equipment" i], input[name*="equipment" i], input[placeholder*="equipamento" i], input[placeholder*="câmara" i]',
+        'select[name*="equipment" i], input[name*="equipment" i], input[placeholder*="equipamento" i], input[placeholder*="câmara" i], select',
       )
       .first();
     this.temperatureInput = page
