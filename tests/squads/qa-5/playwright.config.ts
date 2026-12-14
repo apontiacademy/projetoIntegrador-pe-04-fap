@@ -14,10 +14,16 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from 'playwright/test';
-import { SESSAO_BACKOFFICE, SESSAO_NUTRICIONISTA } from './e2e/anthony-backoffice-e2e/support/caminhos';
 
 // Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
 const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
+
+// Sessões salvas pelos setups do Backoffice (Sprint 2), na pasta .auth/ (fora do Git).
+// Os caminhos ficam aqui, e não importados de e2e/anthony-backoffice-e2e/support/caminhos.ts, para a
+// config carregar mesmo numa branch que ainda não tem essa pasta (o import quebrava o lint na Sprint 3).
+// Se mudar um caminho, mude também no caminhos.ts, que os setups usam para salvar a sessão.
+const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
+const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
 
 // Credenciais e URLs ficam no .env.local desta pasta. Ele fica fora do Git (regra ".env*" do .gitignore da raiz).
 const arquivoEnv = path.join(PASTA_SQUAD, '.env.local');
@@ -124,6 +130,23 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         storageState: SESSAO_NUTRICIONISTA,
+      },
+    },
+    {
+      // Casos negativos da Sprint 3 (Anthony, item 2): trava de auditoria do cardápio e baixa PVPS.
+      // Cada teste entra com o perfil que declara (nutricionista ou estoquista). O login acontece uma vez
+      // por worker, dentro dos próprios testes (support/fixtures.ts): não há setup nem sessão salva.
+      // Os testes não gravam no banco: as gravações são respondidas no navegador (support/banco-simulado.ts).
+      name: 'e2e-auditoria-pvps',
+      testDir: './e2e/anthony-auditoria-pvps-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        // O trace grava o que é digitado, inclusive a senha do login. Por isso fica desligado aqui.
+        trace: 'off',
+        // Um service worker poderia fazer as requisições por fora da interceptação. A aplicação não usa
+        // nenhum hoje; o bloqueio garante que nenhuma gravação escape para o banco se isso mudar.
+        serviceWorkers: 'block',
       },
     },
     {
