@@ -14,10 +14,11 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from 'playwright/test';
-import { SESSAO_BACKOFFICE, SESSAO_NUTRICIONISTA } from './e2e/anthony-backoffice-e2e/support/caminhos';
 
 // Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
 const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
+const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
+const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
 
 // Credenciais e URLs ficam no .env.local desta pasta. Ele fica fora do Git (regra ".env*" do .gitignore da raiz).
 const arquivoEnv = path.join(PASTA_SQUAD, '.env.local');
@@ -156,6 +157,15 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         trace: 'off',
+      },
+    },
+    {
+      // Sprint 3 tests for protein loss limits and Escape modal closing.
+      name: 'e2e-pauloluz-regras-sanitarias',
+      testDir: './e2e/pauloluz-regras-sanitarias-e-modais-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
       },
     },
     // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
