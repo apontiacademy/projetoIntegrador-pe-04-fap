@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from 'playwright/test';
 
 const APP_URL =
   process.env.PLAYWRIGHT_BASE_URL ??
