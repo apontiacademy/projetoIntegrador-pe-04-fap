@@ -1,5 +1,5 @@
-import {test, expect} from '@playwright/test';
-import { loginAsAdminLab } from '../../helpers/auth';
+import { test, expect } from 'playwright/test';
+import { loginAsAdminLab } from '../helpers/auth';
 
 test.describe('Negative RDC-216 - Rodrigo-Beneficiamento de Proteínas (Acougue)', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,7 +14,7 @@ await expect(page.getByRole('button', { name: /Registrar Beneficiamento/i })).to
   });
 
   test('quebra acima do limite deve ficar acima_do_limite no beneficiamento', async ({ page }) => {
-    const corte= 'Bovino Quebra Limite ${Date.now()}';
+    const corte= `QA2-Bovino Quebra Limite ${Date.now()}`;
 
     // abre o modal de beneficiamento
     await page.click('button:has-text("Registrar Beneficiamento")');
