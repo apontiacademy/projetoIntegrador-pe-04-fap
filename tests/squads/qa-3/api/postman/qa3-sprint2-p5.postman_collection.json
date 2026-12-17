@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "GastroCore QA-3 Sprint 2 | P5 — Cubas e termometria",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "anon_key",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET waste_records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/waste_records?select=id,unit_id,category,weight_kg,gastronorm_count,weight_per_gastronorm_kg,food_group&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split('/')[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "});",
+              "pm.test(\"Esquema da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string\",\"category\":[\"pre_preparo\",\"sobra_limpa\",\"resto_ingesto\"],\"weight_kg\":\"number\",\"gastronorm_count\":\"number?\",\"weight_per_gastronorm_kg\":\"number?\",\"food_group\":\"string?\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records).to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = record[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind, field).to.include(value);",
+              "      else if (kind === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "      else if (!(kind.endsWith(\"?\") && value === null)) pm.expect(typeof value, field).to.equal(kind.replace(/\\?$/, \"\"));",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET temperature_logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/temperature_logs?select=id,unit_id,equipment_type,temperature,is_compliant,shift&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split('/')[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "});",
+              "pm.test(\"Esquema da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string?\",\"equipment_type\":[\"quente\",\"frio\"],\"temperature\":\"number\",\"is_compliant\":\"boolean\",\"shift\":\"string\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records).to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = record[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind, field).to.include(value);",
+              "      else if (kind === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "      else if (!(kind.endsWith(\"?\") && value === null)) pm.expect(typeof value, field).to.equal(kind.replace(/\\?$/, \"\"));",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET system_heartbeat",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/system_heartbeat?select=id,environment,last_ping_at,source&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split('/')[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "});",
+              "pm.test(\"Esquema da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"environment\":\"string\",\"last_ping_at\":\"timestamp\",\"source\":\"string\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records).to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = record[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind, field).to.include(value);",
+              "      else if (kind === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "      else if (!(kind.endsWith(\"?\") && value === null)) pm.expect(typeof value, field).to.equal(kind.replace(/\\?$/, \"\"));",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
