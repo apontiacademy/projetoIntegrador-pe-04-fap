@@ -1,106 +1,105 @@
 
 
+
 import { describe, it, expect } from 'vitest';
-import { computeWeeklyShoppingList } from '../../../../src/components/menu/menuCalendarUtils';
-import type {
-  DailyMenuPlan,
-  TechnicalSheet,
-  Ingredient,
-} from '../../../../src/types';
+import {
+  calculateProteinYield,
+  consumeStockPVPS,
+  calculateExpirationDiffDays,
+  isExpiringSoon,
+  isExpired,
+} from '../../../../src/domain/stockRules';
 
-describe('Explosão de Compras - FC x PAX', () => {
-  const plan: DailyMenuPlan = {
-    id: 'plan-1',
-    unitId: 'unit-1',
-    dateStr: '2026-12-14',
-    dayOfWeek: 'Segunda-feira',
-    shift: 'Almoço',
-    plannedPax: 100,
-    pricePerPaxContracted: 15,
-    principaisIds: ['recipe-1'],
-    guarnicoesIds: [],
-    basesIds: [],
-    saladasIds: [],
-    molhosIds: [],
-    sobremesasIds: [],
-    bebidasIds: [],
-  };
+describe('Regras de Estoque e PVPS', () => {
+  it('deve consumir primeiro o lote com vencimento mais próximo', () => {
+    const lotes = [
+      { id: 'L-3', expirationDate: '2027-01-30', quantity: 20 },
+      { id: 'L-1', expirationDate: '2026-12-20', quantity: 10 },
+      { id: 'L-2', expirationDate: '2027-01-10', quantity: 15 },
+    ];
 
-  const recipe: TechnicalSheet = {
-    id: 'recipe-1',
-    title: 'Frango grelhado',
-    category: 'principal',
-    targetAudience: ['all'],
-    dietaryTags: ['padrao'],
-    yieldPortions: 50,
-    portionSizeGrams: 200,
-    preparationTimeMin: 30,
-    preparationMethod: 'Grelhar',
-    cookingFactor: 1,
-    ingredients: [
-      {
-        ingredientId: 'ingredient-1',
-        ingredientName: 'Frango',
-        grossWeight: 0.2,
-        netWeight: 0.16,
-        correctionFactor: 1.25,
-        unitCost: 10,
-        totalCost: 2,
-      },
-    ],
-    totalCost: 100,
-    costPerPortion: 2,
-    suggestedSellingPrice: 15,
-    marginPercent: 50,
-    allergensSummary: [],
-  };
+    const resultado = consumeStockPVPS(lotes, 12);
 
-  const ingredient: Ingredient = {
-    id: 'ingredient-1',
-    name: 'Frango',
-    category: 'carnes',
-    unit: 'kg',
-    currentStock: 5,
-    minStock: 2,
-    unitCost: 12,
-    supplier: 'Fornecedor Teste',
-    lotNumber: 'LOTE-001',
-    expirationDate: '2027-01-30',
-    allergens: [],
-  };
-
-  it('deve calcular a quantidade necessária conforme FC x PAX', () => {
-    const result = computeWeeklyShoppingList(
-      [plan],
-      [recipe],
-      [ingredient],
-    );
-
-    expect(result).toHaveLength(1);
-    expect(result[0].ingredientId).toBe('ingredient-1');
-    expect(result[0].grossWeightTotal).toBeCloseTo(0.4);
-    expect(result[0].netWeightTotal).toBeCloseTo(0.32);
-    expect(result[0].avgCorrectionFactor).toBeCloseTo(1.25);
+    expect(resultado.consumedBatches).toHaveLength(2);
+    expect(resultado.consumedBatches[0].batchId).toBe('L-1');
+    expect(resultado.consumedBatches[0].quantityConsumed).toBe(10);
+    expect(resultado.consumedBatches[1].batchId).toBe('L-2');
+    expect(resultado.consumedBatches[1].quantityConsumed).toBe(2);
+    expect(resultado.totalConsumed).toBe(12);
+    expect(resultado.remainingShortage).toBe(0);
   });
 
-  it('deve utilizar o custo unitário cadastrado no estoque', () => {
-    const result = computeWeeklyShoppingList(
-      [plan],
-      [recipe],
-      [ingredient],
+  it('deve identificar lote próximo do vencimento em até sete dias', () => {
+    const diasParaVencer = calculateExpirationDiffDays(
+      '2026-12-20',
+      new Date('2026-12-15T12:00:00')
     );
 
-    expect(result[0].estimatedCostTotal).toBeCloseTo(4.8);
+    expect(diasParaVencer).toBe(5);
+    expect(isExpiringSoon(diasParaVencer, 7)).toBe(true);
   });
 
-  it('deve considerar o estoque atual na explosão de compras', () => {
-    const result = computeWeeklyShoppingList(
-      [plan],
-      [recipe],
-      [ingredient],
+  it('deve identificar lote vencido', () => {
+    const diasParaVencer = calculateExpirationDiffDays(
+      '2026-12-10',
+      new Date('2026-12-15T12:00:00')
     );
 
-    expect(result[0].currentStock).toBe(5);
-    expect(result[0].minStock).toBe(2);
+    expect(diasParaVencer).toBeLessThan(0);
+    expect(isExpired(diasParaVencer)).toBe(true);
+  });
+
+  it('não deve consumir mais estoque do que existe sem registrar a falta', () => {
+    const lotes = [
+      { id: 'L-1', expirationDate: '2026-12-20', quantity: 5 },
+      { id: 'L-2', expirationDate: '2026-12-25', quantity: 3 },
+    ];
+
+    const resultado = consumeStockPVPS(lotes, 12);
+
+    expect(resultado.totalConsumed).toBe(8);
+    expect(resultado.remainingShortage).toBe(4);
+  });
+});
+
+describe('Beneficiamento de Proteínas', () => {
+  it('deve calcular peso líquido e fator de correção real', () => {
+    const resultado = calculateProteinYield({
+      grossWeightKg: 40,
+      trimLossKg: 3.5,
+      rejectLossKg: 1.5,
+      category: 'bovino',
+    });
+
+    expect(resultado.netWeightKg).toBe(35);
+    expect(resultado.totalLossKg).toBe(5);
+    expect(resultado.lossPercent).toBe(12.5);
+    expect(resultado.actualCorrectionFactor).toBe(1.14);
+    expect(resultado.status).toBe('dentro_da_meta');
+  });
+
+  it('deve indicar perda acima do limite permitido', () => {
+    const resultado = calculateProteinYield({
+      grossWeightKg: 40,
+      trimLossKg: 8,
+      rejectLossKg: 2,
+      category: 'bovino',
+    });
+
+    expect(resultado.netWeightKg).toBe(30);
+    expect(resultado.lossPercent).toBe(25);
+    expect(resultado.status).toBe('acima_do_limite');
+  });
+
+  it('deve calcular o fator de correção sem peso líquido negativo', () => {
+    const resultado = calculateProteinYield({
+      grossWeightKg: 10,
+      trimLossKg: 8,
+      rejectLossKg: 5,
+      category: 'bovino',
+    });
+
+    expect(resultado.netWeightKg).toBe(0);
+    expect(resultado.actualCorrectionFactor).toBe(1);
   });
 });
