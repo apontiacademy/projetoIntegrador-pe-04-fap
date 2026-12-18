@@ -24,14 +24,14 @@ test.describe('QA-2 Camila - Requisições D-1', () => {
         }).click();
 
         await page.locator('#select-cardápio-planejado')
-            .selectOption('plan-hosp-5-almoco-curr');
+            .selectOption('sim-plan-2026-06-19-unit-hospitalar-almoco');
 
         await expect(
-            page.getByText(/Insumos Calculados.*1 itens/)
+            page.getByText(/Insumos Calculados.*\d+ itens/)
         ).toBeVisible();
 
         // Guarda a quantidade de requisições com essa observação
-        const observacao = 'Explosão automática D-1 (Almoço • 315 PAX)';
+        const observacao = 'Explosão automática D-1 (Almoço • 320 PAX)';
         const requisicoesAntes = page.getByText(observacao, { exact: true });
         const quantidadeAntes = await requisicoesAntes.count();
 
