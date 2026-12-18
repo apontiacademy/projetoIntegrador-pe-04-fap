@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'playwright/test';
 import { openLabApi } from '../lab-api';
 
 type Kind = 'string' | 'number' | 'boolean' | 'timestamp';

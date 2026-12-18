@@ -1,6 +1,20 @@
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'playwright/test';
 import { computeWeeklyShoppingList } from '../../../../src/components/menu/menuCalendarUtils';
+import type { StockBatch } from '../../../../src/types';
+
+const makeBatch = (id: string, expirationDate: string, quantity: number): StockBatch => ({
+  id,
+  ingredientId: 'ing-1',
+  lotNumber: id,
+  brand: 'Fornecedor Lab',
+  quantity,
+  initialQuantity: quantity,
+  unitCost: 10,
+  expirationDate,
+  receivedDate: '2026-12-01',
+  supplier: 'Distribuidora Lab',
+});
 
 import {
   calculateProteinYield,
@@ -55,10 +69,10 @@ await abaRequisicoes.click();
 
 test.describe('QA-3 | Regras de Estoque e PVPS', () => {
   test('deve consumir primeiro o lote com vencimento mais proximo', () => {
-    const lotes = [
-      { id: 'L-3', expirationDate: '2027-01-30', quantity: 20 },
-      { id: 'L-1', expirationDate: '2026-12-20', quantity: 10 },
-      { id: 'L-2', expirationDate: '2027-01-10', quantity: 15 },
+    const lotes: StockBatch[] = [
+      makeBatch('L-3', '2027-01-30', 20),
+      makeBatch('L-1', '2026-12-20', 10),
+      makeBatch('L-2', '2027-01-10', 15),
     ];
 
     const resultado = consumeStockPVPS(lotes, 12);
@@ -95,9 +109,9 @@ expect(resultado.remainingShortage).toBe(0);
   });
 
   test('nao deve consumir mais estoque do que existe sem registrar a falta', () => {
-    const lotes = [
-      { id: 'L-1', expirationDate: '2026-12-20', quantity: 5 },
-      { id: 'L-2', expirationDate: '2026-12-25', quantity: 3 },
+    const lotes: StockBatch[] = [
+      makeBatch('L-1', '2026-12-20', 5),
+      makeBatch('L-2', '2026-12-25', 3),
     ];
 
     const resultado = consumeStockPVPS(lotes, 12);
@@ -132,7 +146,7 @@ test.describe('QA-3 | Explosao de Compras FC x PAX', () => {
       unitId: 'unit-1',
       dateStr: '2026-12-16',
       dayOfWeek: 'Quarta-feira',
-      shift: 'Almoco',
+      shift: 'Almoço',
       plannedPax: 100,
       pricePerPaxContracted: 25,
       principaisIds: ['recipe-1'],

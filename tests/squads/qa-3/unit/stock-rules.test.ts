@@ -2,6 +2,20 @@
 
 
 import { describe, it, expect } from 'vitest';
+import type { StockBatch } from '../../../../src/types';
+
+const makeBatch = (id: string, expirationDate: string, quantity: number): StockBatch => ({
+  id,
+  ingredientId: 'ing-1',
+  lotNumber: id,
+  brand: 'Fornecedor Lab',
+  quantity,
+  initialQuantity: quantity,
+  unitCost: 10,
+  expirationDate,
+  receivedDate: '2026-12-01',
+  supplier: 'Distribuidora Lab',
+});
 import {
   calculateProteinYield,
   consumeStockPVPS,
@@ -12,10 +26,10 @@ import {
 
 describe('Regras de Estoque e PVPS', () => {
   it('deve consumir primeiro o lote com vencimento mais próximo', () => {
-    const lotes = [
-      { id: 'L-3', expirationDate: '2027-01-30', quantity: 20 },
-      { id: 'L-1', expirationDate: '2026-12-20', quantity: 10 },
-      { id: 'L-2', expirationDate: '2027-01-10', quantity: 15 },
+    const lotes: StockBatch[] = [
+      makeBatch('L-3', '2027-01-30', 20),
+      makeBatch('L-1', '2026-12-20', 10),
+      makeBatch('L-2', '2027-01-10', 15),
     ];
 
     const resultado = consumeStockPVPS(lotes, 12);
@@ -50,9 +64,9 @@ describe('Regras de Estoque e PVPS', () => {
   });
 
   it('não deve consumir mais estoque do que existe sem registrar a falta', () => {
-    const lotes = [
-      { id: 'L-1', expirationDate: '2026-12-20', quantity: 5 },
-      { id: 'L-2', expirationDate: '2026-12-25', quantity: 3 },
+    const lotes: StockBatch[] = [
+      makeBatch('L-1', '2026-12-20', 5),
+      makeBatch('L-2', '2026-12-25', 3),
     ];
 
     const resultado = consumeStockPVPS(lotes, 12);
