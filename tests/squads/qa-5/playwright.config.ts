@@ -83,6 +83,31 @@ export default defineConfig({
 
   projects: [
     {
+      // Contratos PostgREST do Supabase HML; não precisa iniciar navegador.
+      name: 'api-contracts',
+      testDir: './api',
+      testMatch: 'supabase-contracts.spec.ts',
+    },
+    {
+      // Fluxo feliz integrado do Backoffice autenticado como Admin Lab.
+      name: 'e2e-happy-path-backoffice',
+      testDir: './e2e',
+      testMatch: 'backoffice.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
+      // Fluxos operacionais de KDS, balança GN e termometria no Lab.
+      name: 'e2e-happy-path-kds',
+      testDir: './e2e',
+      testMatch: 'kds.spec.ts',
+      testIgnore: '**/kalleby-KDS-Producao-E2E/**',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
       // Faz o login do Backoffice (perfil estoquista) uma vez e salva a sessão para os testes do Backoffice.
       name: 'setup-backoffice',
       testDir: './e2e/anthony-backoffice-e2e/setup',
