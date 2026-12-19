@@ -20,13 +20,6 @@ const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
 const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
 const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
 
-// Sessões salvas pelos setups do Backoffice (Sprint 2), na pasta .auth/ (fora do Git).
-// Os caminhos ficam aqui, e não importados de e2e/anthony-backoffice-e2e/support/caminhos.ts, para a
-// config carregar mesmo numa branch que ainda não tem essa pasta (o import quebrava o lint na Sprint 3).
-// Se mudar um caminho, mude também no caminhos.ts, que os setups usam para salvar a sessão.
-const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
-const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
-
 // Credenciais e URLs ficam no .env.local desta pasta. Ele fica fora do Git (regra ".env*" do .gitignore da raiz).
 const arquivoEnv = path.join(PASTA_SQUAD, '.env.local');
 if (existsSync(arquivoEnv)) {
@@ -161,6 +154,15 @@ export default defineConfig({
       },
     },
     {
+      // Testes RDC 216 de Câmara Fria e Hot Box do Kalleby.
+      name: 'e2e-kalleby-rdc216',
+      testDir: './e2e/kalleby-camaraFria-HotBox-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
       // Segurança, RBAC e PIN (Integrante 5). Cada teste entra por PIN no próprio contexto: sem setup nem sessão salva.
       name: 'e2e-seguranca',
       testDir: './e2e/carla-seguranca-rbac-e2e/specs',
@@ -190,6 +192,29 @@ export default defineConfig({
       testMatch: '**/*.spec.ts',
       use: {
         ...devices['Desktop Chrome'],
+      },
+    },
+    {
+      // Minha parte da Sprint 3 (Carla): isolamento por PIN, cooldown e bloqueio de Master Admin.
+      name: 'e2e-carla-pins-cooldown-admin',
+      testDir: './e2e/carla-pins-cooldown-admin-e2e',
+      testMatch: 'rbac-security.spec.ts',
+      grep: /^(?!.*@mobile)/,
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'off',
+      },
+    },
+    {
+      // Mesmos testes de RBAC, somente os cenarios marcados @mobile em viewport 390x844.
+      name: 'e2e-carla-pins-cooldown-admin-mobile',
+      testDir: './e2e/carla-pins-cooldown-admin-e2e',
+      testMatch: 'rbac-security.spec.ts',
+      grep: /@mobile/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        trace: 'off',
       },
     },
     // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
