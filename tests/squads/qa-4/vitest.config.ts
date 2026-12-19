@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts'],
+    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts', 'tests/squads/qa-4/api/**/*.test.ts'],
     reporters: ['verbose'],
   },
 });
