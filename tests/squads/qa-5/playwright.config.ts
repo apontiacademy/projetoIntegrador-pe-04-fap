@@ -17,6 +17,8 @@ import { defineConfig, devices } from 'playwright/test';
 
 // Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
 const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
+const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
+const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
 
 // Sessões salvas pelos setups do Backoffice (Sprint 2), na pasta .auth/ (fora do Git).
 // Os caminhos ficam aqui, e não importados de e2e/anthony-backoffice-e2e/support/caminhos.ts, para a
@@ -179,6 +181,15 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         trace: 'off',
+      },
+    },
+    {
+      // Sprint 3 tests for protein loss limits and Escape modal closing.
+      name: 'e2e-pauloluz-regras-sanitarias',
+      testDir: './e2e/pauloluz-regras-sanitarias-e-modais-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
       },
     },
     // Para adicionar o seu projeto: crie a sua pasta em e2e/<nome>-<area>/ (com pages/, setup/,
