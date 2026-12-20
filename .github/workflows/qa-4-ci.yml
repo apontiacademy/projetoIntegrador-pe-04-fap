@@ -23,8 +23,6 @@ jobs:
       LAB_BASE_URL: ${{ vars.LAB_BASE_URL || 'https://lab.gastrocore.cesic.com.br' }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || secrets.SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
       QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
       QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
       QA_MANAGER_EMAIL: ${{ secrets.QA_MANAGER_EMAIL }}
@@ -46,7 +44,7 @@ jobs:
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '20.19.0'
           cache: 'npm'
 
       - name: Instalar dependencias
@@ -64,8 +62,8 @@ jobs:
 
       - name: 3. Camada E2E Regressao (Desktop + Mobile 390x844)
         run: |
-          npx playwright test --config tests/squads/qa-4/playwright.config.ts \\
-            --project=e2e-regressao-desktop \\
+          npx playwright test --config tests/squads/qa-4/playwright.config.ts \
+            --project=e2e-regressao-desktop \
             --project=e2e-regressao-mobile-390x844
 
       - name: Upload Relatorio HTML & Evidencias (Trace/Video)
