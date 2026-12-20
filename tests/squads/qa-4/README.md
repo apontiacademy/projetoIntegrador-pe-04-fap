@@ -48,17 +48,11 @@ npm run build:hml
    ```
 2. Preencha no `.env.local` as credenciais e chaves do ambiente **HML / Lab** fornecidas pela organização do projeto (nunca use dados de produção e nunca faça commit do `.env.local`).
 3. Execute a suíte diretamente (o `playwright.config.ts` carrega `.env.local` automaticamente em execução local e usa as variáveis de ambiente/Secrets quando executado no CI):
-   ```bash
-   npx playwright test --config tests/squads/qa-4/playwright.config.ts
-   ```
-
+   
 ## Comandos Úteis
 ```bash
-# Rodar apenas os contratos de API PostgREST
-npx playwright test --config tests/squads/qa-4/playwright.config.ts --project=api-postgrest
-
-# Rodar apenas os fluxos E2E (Backoffice e KDS)
-npx playwright test --config tests/squads/qa-4/playwright.config.ts --project=e2e-desktop-chrome
+# Rodar a suite de teste
+npx playwright test --config tests/squads/qa-4/playwright.config.ts
 
 # Abrir o relatório HTML gerado
 npx playwright show-report playwright-report/qa-4
