@@ -56,5 +56,9 @@ npx playwright test --config tests/squads/qa-4/playwright.config.ts
 
 # Abrir o relatório HTML gerado
 npx playwright show-report playwright-report/qa-4
+
+# Validações obrigatórias antes do PR para staging
+npm run lint
+npm run build:hml
 ```
 
