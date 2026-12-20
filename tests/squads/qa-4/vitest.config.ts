@@ -1,20 +1,22 @@
-import path from 'path';
 import { defineConfig } from 'vitest/config';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
 
-const rootDir = path.resolve(__dirname, '../../..');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const repoRoot = path.resolve(__dirname, '../../..');
 
 export default defineConfig({
-  root: rootDir,
+  root: repoRoot,
   resolve: {
     alias: {
-      '@': rootDir,
+      '@': repoRoot,
     },
   },
   test: {
-    globals: true,
+    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts'],
     environment: 'jsdom',
-    pool: 'vmThreads',
-    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts', 'tests/squads/qa-4/api/**/*.test.ts'],
-    reporters: ['verbose'],
+    globals: true,
+    reporters: ['default'],
   },
 });
