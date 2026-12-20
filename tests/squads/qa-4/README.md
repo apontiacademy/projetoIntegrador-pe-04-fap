@@ -1,3 +1,4 @@
+sprint-4/qa-4/ci-gate-relatorio-executivo-fabiano
 # Squad QA-4 — Suite Unificada & CI Gate (Sprints 1 a 4)
 
 Este pacote entrega a estrutura completa e unificada do **Squad QA-4** para o **GastroCore ERP v0.4.0**, cobrindo toda a piramide de testes (`gherkin/`, `unit/`, `api/`, `e2e/`), o workflow de CI Gate (`.github/workflows/qa-4-ci.yml`) e os artefatos executivos da **Sprint 4** (`reports/MATRIZ_BUGS_QA4.md` e `reports/RELATORIO_EXECUTIVO_QUALIDADE_QA4.md`).
@@ -20,3 +21,40 @@ Este pacote entrega a estrutura completa e unificada do **Squad QA-4** para o **
    # 2. Testes API PostgREST + E2E (Playwright)
    npx playwright test --config tests/squads/qa-4/playwright.config.ts
    ```
+
+# Suíte de Qualidade — Squad QA-4 (GastroCore ERP v0.4.0)
+
+## Escopo da Sprint 1
+- **Especificação Comportamental (Gherkin):** Cobertura integral do sistema (Backoffice Light-First, KDS Chão de Fábrica Dark-First, Regras UAN/ANVISA RDC 216, Açougue/Proteínas, Requisição D-1, Kardex PVPS, Importação XML NF-e e Segurança RBAC/PIN).
+- **Testes Unitários (Vitest):** Cobertura de caminhos felizes, limites de faixa/limiares (Boundary Value Analysis) e entradas inválidas/vazias/nulas para todas as regras puras de domínio e utilitários.
+
+## Estrutura de Diretórios
+```text
+tests/squads/qa-4/
+├── README.md
+├── vitest.config.ts
+├── gherkin/
+│   ├── 01-backoffice-fichas-cardapio.feature
+│   ├── 02-estoque-kardex-pvps-nfe.feature
+│   ├── 03-acougue-requisicao-d1-cubas.feature
+│   ├── 04-kds-operacao-balanca-rdc216.feature
+│   └── 05-rbac-autenticacao-pin-seguranca.feature
+└── unit/
+    ├── recipeMath.test.ts
+    ├── menuMath.test.ts
+    ├── pricingStrategy.test.ts
+    ├── stockRules.test.ts
+    ├── nfeXmlParser.test.ts
+    ├── kioskUtils.test.ts
+    └── rbacPermissions.test.ts
+```
+
+## Execução Local
+```bash
+# Rodar suíte unitária do squad
+npx vitest run --config tests/squads/qa-4/vitest.config.ts
+
+# Validações obrigatórias antes do PR para staging
+npm run lint
+npm run build:hml
+```
