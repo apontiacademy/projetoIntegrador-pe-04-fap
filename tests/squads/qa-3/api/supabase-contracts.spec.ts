@@ -6,7 +6,7 @@ import {
 } from '../../../../src/domain/stockRules';
 import { openLabApi } from '../lab-api';
 
-type Kind = 'string' | 'number' | 'boolean' | 'timestamp';
+type Kind = 'string' | 'number' | 'boolean' | 'timestamp' | 'array' | 'json';
 type Column = Kind | `${Kind}?` | readonly string[];
 
 const contracts: Record<string, Record<string, Column>> = {
@@ -29,6 +29,49 @@ const contracts: Record<string, Record<string, Column>> = {
   system_heartbeat: {
     id: 'string', environment: 'string',
     last_ping_at: 'timestamp', source: 'string',
+  },
+  kitchen_units: {
+    id: 'string',
+    name: 'string',
+    code: 'string',
+    type: ['industrial', 'hospitalar', 'escolar'],
+    address: 'string',
+    manager_name: 'string',
+    contact_email: 'string',
+    average_pax_per_day: 'number',
+    contract_price_per_pax: 'number',
+    status: ['ativa', 'manutencao', 'inativa'],
+    created_at: 'timestamp?',
+  },
+  technical_sheets: {
+    id: 'string',
+    title: 'string',
+    category: ['principal', 'guarnicao', 'salada', 'sobremesa', 'bebida', 'molho', 'lanche'],
+    target_audience: 'array',
+    dietary_tags: 'array',
+    yield_portions: 'number',
+    portion_size_grams: 'number',
+    preparation_time_min: 'number',
+    preparation_method: 'string?',
+    cooking_factor: 'number',
+    ingredients: 'json',
+    total_cost: 'number',
+    cost_per_portion: 'number',
+    suggested_selling_price: 'number',
+    margin_percent: 'number',
+    allergens_summary: 'array',
+    allergens: 'array',
+    created_at: 'timestamp?',
+  },
+  tenant_configs: {
+    id: 'string',
+    company_name: 'string',
+    trading_name: 'string',
+    cnpj: 'string',
+    primary_color: 'string',
+    active_plan: 'string',
+    enabled_modules: 'json?',
+    updated_at: 'timestamp?',
   },
 };
 
@@ -85,6 +128,19 @@ test.describe('QA-3 | Contratos da API Supabase HML', () => {
               continue;
             }
 
+            if (kind === 'array') {
+              expect(Array.isArray(value), `${table}.${name}`).toBe(true);
+              continue;
+            }
+
+            if (kind === 'json' || kind === 'json?') {
+              if (kind === 'json?' && value === null) continue;
+              expect(
+                value !== null && typeof value === 'object',
+                `${table}.${name}`,
+              ).toBe(true);
+              continue;
+            }
             if (kind.endsWith('?') && value === null) continue;
 
             const type = kind.replace(/\?$/, '');
@@ -428,3 +484,4 @@ test.describe('contratos de estoque, açougue e Kardex', () => {
     });
   }
 });
+import './jacqueline-contracts';
