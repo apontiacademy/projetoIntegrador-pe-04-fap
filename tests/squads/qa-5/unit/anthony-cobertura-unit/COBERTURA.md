@@ -18,7 +18,7 @@ Este documento alimenta o `RELATORIO_QUALIDADE.md` (Integrante 5) e o CI Gate (I
 | API somente leitura: contratos GET do Gustavo (`node --test`) | **29/29** (14 tabelas e o schema; a `app_users` ficou de fora de propósito, ver 5.3) | 🟢 verde |
 | API somente leitura: contrato de segurança `app_users` | 2 passam · 2 pendências conhecidas (QA5-ANT-01) | 🟢 verde, com pendência registrada |
 | API: `supabase-contracts.spec.ts` (Playwright, projeto `api-contracts`) | **1/15 GET passam** | 🔴 vermelho: problema no teste, não no produto (ver 5.3) |
-| API com escrita no HML (CRUD e negativos em `kitchen_units`) | não executada | ⏸ aguardando liberação da QA Leader |
+| API com escrita no HML (CRUD e negativos em `kitchen_units`, upsert do heartbeat) | não executada | ⛔ fora do escopo: a QA Leader liberou **só leitura** no HML e pediu para evitar PRD (20/12) |
 
 **Cobertura unitária de `src/`:** de **5,13% para 8,81%** das linhas.
 
@@ -44,11 +44,13 @@ npx vitest run --config tests/squads/qa-5/vitest.config.ts --coverage.enabled --
 - O `--no-save` instala o provedor de cobertura **sem alterar** `package.json` nem `package-lock.json`.
 - As opções de cobertura vão pela linha de comando, então a `vitest.config.ts` da squad continua intocada.
 
-Para os contratos de API somente leitura, com `SUPABASE_HML_URL` e `SUPABASE_HML_ANON_KEY` no `.env.local` ou no ambiente:
+Para os contratos de API somente leitura, coloque `SUPABASE_HML_URL` e `SUPABASE_HML_ANON_KEY` no `tests/squads/qa-5/.env.local`, que fica fora do Git:
+- `SUPABASE_HML_URL=https://jwieztnmxcylgpphpqeo.supabase.co`
+- `SUPABASE_HML_ANON_KEY`: é a chave **pública** (`anon`) do HML, a mesma que o app usa no navegador. Ela já está no código, como `DEFAULT_HML_KEY` em `src/services/supabaseClient.ts`, linha 10.
 
 ```powershell
-node --test tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
-node --test --test-skip-pattern=app_users tests/squads/qa-5/api/gustavo-contratos-api/contracts/postgrest-contracts.spec.mjs tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
+node --env-file=tests/squads/qa-5/.env.local --test tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
+node --env-file=tests/squads/qa-5/.env.local --test --test-skip-pattern=app_users tests/squads/qa-5/api/gustavo-contratos-api/contracts/postgrest-contracts.spec.mjs tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
 ```
 
 ---
@@ -141,9 +143,11 @@ Legenda: ✅ coberto · ❌ não coberto · — fora do contrato
 O contrato oficial tem **31 operações**, e 18 delas têm teste (**58%**).
 
 - **Fora do contrato:** o Swagger não documenta DELETE, mas os testes `postgrest-crud` e `postgrest-delete-negative` fazem DELETE em `kitchen_units` só com a chave `anon` e esperam sucesso. A API aceita uma operação que o contrato não prevê (ver QA5-ANT-01).
-- **Maior lacuna:** 4 dos 5 POSTs que o SRS destaca não têm teste: `waste_records`, `temperature_logs`, `stock_movements` e `kds_dish_status`. Para cobri-los sem poluir o HML compartilhado, é preciso definir antes uma estratégia de dados (ver recomendação 9).
+- **Maior lacuna:** 4 dos 5 POSTs que o SRS destaca não têm teste: `waste_records`, `temperature_logs`, `stock_movements` e `kds_dish_status`. Como a QA Leader liberou **só leitura** no HML (D-04), eles não podem ser cobertos no HML compartilhado. O caminho está na recomendação 9.
 
 ### 5.2 O que cada suíte de API verifica
+
+Decisão da QA Leader (20/12): no HML, só leitura; o PRD fica de fora. Por isso as suítes marcadas com **Sim** não rodam nesta entrega nem no CI.
 
 | Suíte | Verifica | Grava no HML? |
 |---|---|---|
@@ -201,7 +205,7 @@ A severidade é uma proposta e quem decide é a QA Leader.
 | D-01 | O SRS fala em "PIN de 4 dígitos", mas o código só recusa menos de 4. Um PIN de 5 dígitos conta como tentativa errada. A tela limita o teclado a 4. O serviço deve validar o formato? | `login-pin.test.ts` |
 | D-02 | As divergências da nutricionista (ANT-06 a 08) têm comentários no código justificando a escolha. O que vale: o SRS ou o código? | `permissoes-rbac.test.ts` |
 | D-03 | As flags dos perfis de chão devem espelhar o SRS, mesmo sem efeito na tela? O atendente tem Hot Box ou não (seção 1 × seção 2 do SRS)? | ANT-09 |
-| D-04 | As suítes de API que gravam em `kitchen_units` podem rodar no HML compartilhado e no CI? | seção 5.2 |
+| D-04 | As suítes de API que gravam em `kitchen_units` podem rodar no HML compartilhado e no CI? **Respondida (QA Leader, 20/12): só leitura no HML; evitar o PRD.** | seções 5.2 e 8 |
 
 ---
 
@@ -234,7 +238,7 @@ Sugestão para o job `unit` do `.github/workflows/qa-5-ci.yml`, a ser colocado d
           retention-days: 7
 ```
 
-Para o job `api`, a sugestão é separar o que só lê do que grava, até a resposta da D-04:
+No job `api`, rodar **só as suítes de leitura**, conforme a D-04:
 
 ```yaml
       - name: Contratos de API somente leitura (HML)
@@ -247,6 +251,11 @@ Para o job `api`, a sugestão é separar o que só lê do que grava, até a resp
           tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
           tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
 ```
+
+- **Secrets:** os valores são a URL do HML e a chave pública `anon`, a mesma que já está no código em `src/services/supabaseClient.ts:10` (`DEFAULT_HML_KEY`). Não é segredo novo. Quem cadastra em *Settings → Secrets and variables → Actions* é um admin do repositório.
+- **Atenção ao rascunho `tests/squads/qa-5/ci/qa-5-gate.yml`:**
+  - a linha 60 roda `contracts/*.spec.mjs`, e esse glob inclui as 4 suítes que gravam em `kitchen_units`;
+  - a linha 65 roda o projeto `api-contracts` inteiro, que inclui o POST upsert em `system_heartbeat`. Para manter só leitura, filtrar com `--grep "GET /"`. Não use `--grep-invert "POST"`: a palavra "PostgREST" no título do `describe` faz o filtro descartar todos os testes.
 
 ---
 
@@ -262,8 +271,8 @@ Para o job `api`, a sugestão é separar o que só lê do que grava, até a resp
 8. **Suítes de API:**
    - aceitar 206 no `supabase-contracts.spec.ts`;
    - trocar o `select=*` da `app_users` pela projeção segura do Swagger em `postgrest-contracts.spec.mjs:37` e `schema-structure.spec.mjs:116`;
-   - separar no CI as suítes que gravam no HML.
-9. **Lacuna de API:** cobrir os POSTs priorizados no SRS (`waste_records`, `temperature_logs`, `stock_movements`, `kds_dish_status`), com IDs de teste exclusivos e limpeza ao final. O HML já tem resíduos de testes anteriores, por exemplo um insumo com saldo de 4.999.999.185 kg.
+   - deixar fora do CI as suítes que gravam no HML (D-04).
+9. **Lacuna de API:** os POSTs priorizados no SRS (`waste_records`, `temperature_logs`, `stock_movements`, `kds_dish_status`) não podem ser cobertos no HML compartilhado, que é só leitura. O caminho é um banco descartável, por exemplo um Supabase local (`supabase start`) ou um projeto efêmero criado no CI a partir do `supabase/schema.sql`, com IDs de teste exclusivos e limpeza ao final. O HML já tem resíduos de testes anteriores, por exemplo um insumo com saldo de 4.999.999.185 kg.
 
 ---
 
