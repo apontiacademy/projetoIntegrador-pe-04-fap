@@ -126,8 +126,12 @@ describe('login por e-mail - usuário vindo do banco (Supabase simulado)', () =>
 
   it('falha de rede no banco cai no fallback local sem travar o login', async () => {
     supabaseFalso.estado.lancarErro = true;
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(authService.login('gerente.teste@exemplo.com', 'senha-ger')).resolves.toMatchObject({ id: 'u-ger' });
+    expect(aviso).toHaveBeenCalledWith('Erro ao consultar usuário no Supabase, tentando fallback local:', expect.any(Error));
+
+    aviso.mockRestore();
   });
 
   it('[RISCO QA5-ANT-02] usuário do banco sem senha cadastrada entra com qualquer senha', async () => {
