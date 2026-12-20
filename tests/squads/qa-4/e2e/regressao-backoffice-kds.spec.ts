@@ -33,13 +33,12 @@ test.describe('Sprint 4 — E2E Regressao: Backoffice (Estoque/PVPS/Cardapio) & 
     );
 
     const bodyAfterCold = await checkoutPage.getBodyText();
-    const hasThermalStationContent =
-      /conforme|n[aã]o\s*conforme|temperatura|c[aâ]mara|rdc/i.test(bodyAfterCold);
+    const hasThermalStationFeedback = /conforme/i.test(bodyAfterCold);
 
-    if (!hasThermalStationContent) {
+    if (!hasThermalStationFeedback) {
       test.fail(
         true,
-        'Estacao Temperatura RDC nao exibiu feedback de conformidade no ambiente Lab apos envio de 4.0 C.',
+        'BUG-SEC-001 / KDS Termometria: Estacao Temperatura RDC nao abriu ou nao exibiu feedback "Conforme" apos envio de 4.0 C (sessao exibiu Backoffice Gerente).',
       );
     }
 

@@ -21,7 +21,7 @@ for (const envFile of ['.env.local', '.env']) {
           .slice(eqIndex + 1)
           .trim()
           .replace(/^['"]|['"]$/g, '');
-        if (value) {
+        if (value && !process.env[key]) {
           process.env[key] = value;
         }
       }

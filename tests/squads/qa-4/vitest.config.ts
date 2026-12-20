@@ -8,9 +8,15 @@ const repoRoot = path.resolve(__dirname, '../../..');
 
 export default defineConfig({
   root: repoRoot,
+  resolve: {
+    alias: {
+      '@': repoRoot,
+    },
+  },
   test: {
     include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts'],
     environment: 'node',
+    pool: 'vmThreads',
     globals: true,
     reporters: ['default'],
   },
