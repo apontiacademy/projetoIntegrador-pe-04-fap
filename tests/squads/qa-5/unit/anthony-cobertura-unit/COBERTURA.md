@@ -50,8 +50,13 @@ Para os contratos de API somente leitura, coloque `SUPABASE_HML_URL` e `SUPABASE
 
 ```powershell
 node --env-file=tests/squads/qa-5/.env.local --test tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
-node --env-file=tests/squads/qa-5/.env.local --test --test-skip-pattern=app_users tests/squads/qa-5/api/gustavo-contratos-api/contracts/postgrest-contracts.spec.mjs tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
+node --env-file=tests/squads/qa-5/.env.local --test "--test-name-pattern=GET /(?!app_users)|Schema deve conter" tests/squads/qa-5/api/gustavo-contratos-api/contracts/postgrest-contracts.spec.mjs tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
 ```
+
+Por que esse filtro, e não `--test-skip-pattern=app_users` ou `^(?!.*app_users)`:
+- o `--test-skip-pattern` só existe a partir do Node 22, e o CI da squad usa Node 20;
+- ele também tira o meu contrato de segurança, cujo nome tem "app_users";
+- um lookahead "puro" não filtra nada, porque o Node também compara o padrão com o caminho do arquivo e, quando o arquivo casa, roda todos os testes dele.
 
 ---
 
@@ -163,7 +168,7 @@ Decisão da QA Leader (20/12): no HML, só leitura; o PRD fica de fora. Por isso
 ### 5.3 Resultado da execução (20/12, HML, só leitura)
 
 - **Contratos GET do Gustavo: 29/29 ✅.**
-  - Rodei com `--test-skip-pattern=app_users`, porque esses dois arquivos fazem `select=*` na `app_users`. Isso traria `pin` e `password_hash` para o processo de teste.
+  - Rodei com o filtro `--test-name-pattern=GET /(?!app_users)|Schema deve conter` (seção 2), porque esses dois arquivos fazem `select=*` na `app_users`. Isso traria `pin` e `password_hash` para o processo de teste.
   - O `schema-structure` **exige** essas colunas no retorno. Quando o QA5-ANT-01 for corrigido, ele vai quebrar e precisa passar a projetar só as colunas públicas.
 - **`supabase-contracts.spec.ts`: 1/15 ✅, 14 ❌.**
   - O teste envia `Prefer: count=exact` com `limit=1` e exige HTTP 200. Quando a tabela tem mais de uma linha, o PostgREST responde **206 Partial Content**, que é o comportamento padrão dele.
@@ -241,16 +246,25 @@ Sugestão para o job `unit` do `.github/workflows/qa-5-ci.yml`, a ser colocado d
 No job `api`, rodar **só as suítes de leitura**, conforme a D-04:
 
 ```yaml
-      - name: Contratos de API somente leitura (HML)
+      - name: Contratos de API somente leitura (HML), sem select=* na app_users
         env:
           SUPABASE_HML_URL: ${{ secrets.SUPABASE_HML_URL }}
           SUPABASE_HML_ANON_KEY: ${{ secrets.SUPABASE_HML_ANON_KEY }}
         run: >-
           node --test
+          "--test-name-pattern=GET /(?!app_users)|Schema deve conter"
           tests/squads/qa-5/api/gustavo-contratos-api/contracts/postgrest-contracts.spec.mjs
           tests/squads/qa-5/api/gustavo-contratos-api/contracts/schema-structure.spec.mjs
-          tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
+
+      - name: Contrato de segurança da app_users (HML, limit=0)
+        if: always()
+        env:
+          SUPABASE_HML_URL: ${{ secrets.SUPABASE_HML_URL }}
+          SUPABASE_HML_ANON_KEY: ${{ secrets.SUPABASE_HML_ANON_KEY }}
+        run: node --test tests/squads/qa-5/api/anthony-seguranca-api/exposicao-app-users.spec.mjs
 ```
+
+Resultado esperado: 29/29 no primeiro passo; 2 passam e 2 `todo` (QA5-ANT-01) no segundo, com código de saída 0. O filtro do primeiro passo funciona no Node 20 (ver seção 2).
 
 - **Secrets:** os valores são a URL do HML e a chave pública `anon`, a mesma que já está no código em `src/services/supabaseClient.ts:10` (`DEFAULT_HML_KEY`). Não é segredo novo. Quem cadastra em *Settings → Secrets and variables → Actions* é um admin do repositório.
 - **Atenção ao rascunho `tests/squads/qa-5/ci/qa-5-gate.yml`:**
