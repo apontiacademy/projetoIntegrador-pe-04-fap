@@ -6,6 +6,7 @@ on:
     paths:
       - 'tests/squads/qa-4/**'
       - '.github/workflows/qa-4-ci.yml'
+      - 'src/**'
   workflow_dispatch:
 
 permissions:
@@ -57,7 +58,6 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: 2. Camada API PostgREST (15 Tabelas — Padrao AAR)
-        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
         run: npx playwright test --config tests/squads/qa-4/playwright.config.ts --project=api-postgrest-15-tabelas
 
       - name: 3. Camada E2E Regressao (Desktop + Mobile 390x844)
