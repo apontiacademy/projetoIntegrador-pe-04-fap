@@ -5,7 +5,7 @@ import {
   test,
   type BrowserContext,
   type Page,
-} from '@playwright/test';
+} from 'playwright/test';
 import {
   calculateProteinYield,
   consumeStockPVPS,

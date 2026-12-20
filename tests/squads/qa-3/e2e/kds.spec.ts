@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from 'playwright/test';
 import { isTemperatureCompliant, KITCHEN_EQUIPMENTS } from '../../../../src/components/kiosk/kioskUtils';
 import { calculateGastronormWeight } from '../../../../src/domain/stockRules';
 import { labApiOrigin, openLabApi } from '../lab-api';

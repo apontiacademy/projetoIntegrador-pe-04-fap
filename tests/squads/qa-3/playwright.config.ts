@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig } from 'playwright/test';
 
 const appOrigins = [
   'https://lab.gastrocore.cesic.com.br',
