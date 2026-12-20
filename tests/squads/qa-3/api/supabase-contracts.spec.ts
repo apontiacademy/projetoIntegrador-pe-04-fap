@@ -121,3 +121,4 @@ test.describe('QA-3 | Contratos da API Supabase HML', () => {
     });
   }
 });
+import './jacqueline-contracts';

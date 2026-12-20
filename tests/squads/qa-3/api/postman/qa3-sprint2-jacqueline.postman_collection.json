@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "GastroCore QA-3 Sprint 2 | Fila KDS, POP e acessos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "anon_key",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET app_users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/app_users?select=id,email,full_name,role,unit_id,created_at,updated_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact e paginação\", () => {",
+              "  const range = pm.response.headers.get(\"Content-Range\");",
+              "  pm.expect(range).to.match(/\\/\\d+$/);",
+              "  const total = Number(range.split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json().length).to.equal(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Projeção e schema v0.4.0\", () => {",
+              "  const fields = {\"id\":\"string\",\"email\":\"email\",\"full_name\":\"string\",\"role\":[\"admin\",\"gerente\",\"nutricionista\",\"cozinheiro\",\"estoquista\",\"financeiro\",\"atendente\"],\"unit_id\":\"string?\",\"created_at\":\"timestamp?\",\"updated_at\":\"timestamp?\"};",
+              "  const rows = pm.response.json();",
+              "  pm.expect(Array.isArray(rows) && rows.length > 0).to.be.true;",
+              "  for (const row of rows) {",
+              "    pm.expect(Object.keys(row).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = row[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind.includes(value), field).to.be.true;",
+              "      else if (value === null) pm.expect(kind.endsWith(\"?\"), field).to.be.true;",
+              "      else {",
+              "        const type = kind.replace(/\\?$/, \"\");",
+              "        if (type === \"number\") pm.expect(typeof value === \"number\" && Number.isFinite(value), field).to.be.true;",
+              "        else {",
+              "          pm.expect(typeof value === \"string\", field).to.be.true;",
+              "          if (type === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "          if (type === \"email\") pm.expect(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value), field).to.be.true;",
+              "          if (type === \"date\") pm.expect(/^\\d{4}-\\d{2}-\\d{2}$/.test(value), field).to.be.true;",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET kds_dish_status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/kds_dish_status?select=id,unit_id,date_str,shift,recipe_id,status,started_at,completed_at,updated_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact e paginação\", () => {",
+              "  const range = pm.response.headers.get(\"Content-Range\");",
+              "  pm.expect(range).to.match(/\\/\\d+$/);",
+              "  const total = Number(range.split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json().length).to.equal(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Projeção e schema v0.4.0\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string?\",\"date_str\":\"date\",\"shift\":\"string\",\"recipe_id\":\"string\",\"status\":[\"a_iniciar\",\"preparando\",\"pronto\"],\"started_at\":\"timestamp?\",\"completed_at\":\"timestamp?\",\"updated_at\":\"timestamp?\"};",
+              "  const rows = pm.response.json();",
+              "  pm.expect(Array.isArray(rows) && rows.length > 0).to.be.true;",
+              "  for (const row of rows) {",
+              "    pm.expect(Object.keys(row).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = row[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind.includes(value), field).to.be.true;",
+              "      else if (value === null) pm.expect(kind.endsWith(\"?\"), field).to.be.true;",
+              "      else {",
+              "        const type = kind.replace(/\\?$/, \"\");",
+              "        if (type === \"number\") pm.expect(typeof value === \"number\" && Number.isFinite(value), field).to.be.true;",
+              "        else {",
+              "          pm.expect(typeof value === \"string\", field).to.be.true;",
+              "          if (type === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "          if (type === \"email\") pm.expect(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value), field).to.be.true;",
+              "          if (type === \"date\") pm.expect(/^\\d{4}-\\d{2}-\\d{2}$/.test(value), field).to.be.true;",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET hot_box_deliveries",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jwieztnmxcylgpphpqeo.supabase.co/rest/v1/hot_box_deliveries?select=id,unit_id,client_name,vehicle_plate,driver_name,departure_time,arrival_time_estimated,dispatch_temp_celsius,arrival_temp_celsius,status,boxes_count,seal_number,pax_count,updated_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact e paginação\", () => {",
+              "  const range = pm.response.headers.get(\"Content-Range\");",
+              "  pm.expect(range).to.match(/\\/\\d+$/);",
+              "  const total = Number(range.split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json().length).to.equal(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Projeção e schema v0.4.0\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string?\",\"client_name\":\"string\",\"vehicle_plate\":\"string\",\"driver_name\":\"string\",\"departure_time\":\"string\",\"arrival_time_estimated\":\"string\",\"dispatch_temp_celsius\":\"number\",\"arrival_temp_celsius\":\"number?\",\"status\":[\"em_preparo\",\"em_transito\",\"entregue\",\"nao_conforme\"],\"boxes_count\":\"number\",\"seal_number\":\"string\",\"pax_count\":\"number\",\"updated_at\":\"timestamp?\"};",
+              "  const rows = pm.response.json();",
+              "  pm.expect(Array.isArray(rows) && rows.length > 0).to.be.true;",
+              "  for (const row of rows) {",
+              "    pm.expect(Object.keys(row).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [field, kind] of Object.entries(fields)) {",
+              "      const value = row[field];",
+              "      if (Array.isArray(kind)) pm.expect(kind.includes(value), field).to.be.true;",
+              "      else if (value === null) pm.expect(kind.endsWith(\"?\"), field).to.be.true;",
+              "      else {",
+              "        const type = kind.replace(/\\?$/, \"\");",
+              "        if (type === \"number\") pm.expect(typeof value === \"number\" && Number.isFinite(value), field).to.be.true;",
+              "        else {",
+              "          pm.expect(typeof value === \"string\", field).to.be.true;",
+              "          if (type === \"timestamp\") pm.expect(Number.isFinite(Date.parse(value)), field).to.be.true;",
+              "          if (type === \"email\") pm.expect(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value), field).to.be.true;",
+              "          if (type === \"date\") pm.expect(/^\\d{4}-\\d{2}-\\d{2}$/.test(value), field).to.be.true;",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
