@@ -14,10 +14,11 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from 'playwright/test';
-import { SESSAO_BACKOFFICE, SESSAO_NUTRICIONISTA } from './e2e/anthony-backoffice-e2e/support/caminhos';
 
 // Pasta desta config (tests/squads/qa-5/). O projeto é "type": "module", então não existe __dirname.
 const PASTA_SQUAD = path.dirname(fileURLToPath(import.meta.url));
+const SESSAO_BACKOFFICE = path.join(PASTA_SQUAD, '.auth', 'backoffice.json');
+const SESSAO_NUTRICIONISTA = path.join(PASTA_SQUAD, '.auth', 'nutricionista.json');
 
 // Credenciais e URLs ficam no .env.local desta pasta. Ele fica fora do Git (regra ".env*" do .gitignore da raiz).
 const arquivoEnv = path.join(PASTA_SQUAD, '.env.local');
@@ -152,9 +153,35 @@ export default defineConfig({
       },
     },
     {
+      // Casos negativos da Sprint 3 (Anthony, item 2): trava de auditoria do cardápio e baixa PVPS.
+      // Cada teste entra com o perfil que declara (nutricionista ou estoquista). O login acontece uma vez
+      // por worker, dentro dos próprios testes (support/fixtures.ts): não há setup nem sessão salva.
+      // Os testes não gravam no banco: as gravações são respondidas no navegador (support/banco-simulado.ts).
+      name: 'e2e-auditoria-pvps',
+      testDir: './e2e/anthony-auditoria-pvps-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        // O trace grava o que é digitado, inclusive a senha do login. Por isso fica desligado aqui.
+        trace: 'off',
+        // Um service worker poderia fazer as requisições por fora da interceptação. A aplicação não usa
+        // nenhum hoje; o bloqueio garante que nenhuma gravação escape para o banco se isso mudar.
+        serviceWorkers: 'block',
+      },
+    },
+    {
       // Caminhos felizes do KDS e Produção (Kalleby).
       name: 'e2e-kds',
       testDir: './e2e/kalleby-KDS-Producao-E2E/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
+      // Testes RDC 216 de Câmara Fria e Hot Box do Kalleby.
+      name: 'e2e-kalleby-rdc216',
+      testDir: './e2e/kalleby-camaraFria-HotBox-e2e/specs',
       testMatch: '**/*.spec.ts',
       use: {
         ...devices['Desktop Chrome'],
@@ -180,6 +207,38 @@ export default defineConfig({
       grep: /@mobile/,
       use: {
         ...devices['Desktop Chrome'],
+        trace: 'off',
+      },
+    },
+    {
+      // Sprint 3 tests for protein loss limits and Escape modal closing.
+      name: 'e2e-pauloluz-regras-sanitarias',
+      testDir: './e2e/pauloluz-regras-sanitarias-e-modais-e2e/specs',
+      testMatch: '**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+    {
+      // Minha parte da Sprint 3 (Carla): isolamento por PIN, cooldown e bloqueio de Master Admin.
+      name: 'e2e-carla-pins-cooldown-admin',
+      testDir: './e2e/carla-pins-cooldown-admin-e2e',
+      testMatch: 'rbac-security.spec.ts',
+      grep: /^(?!.*@mobile)/,
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'off',
+      },
+    },
+    {
+      // Mesmos testes de RBAC, somente os cenarios marcados @mobile em viewport 390x844.
+      name: 'e2e-carla-pins-cooldown-admin-mobile',
+      testDir: './e2e/carla-pins-cooldown-admin-e2e',
+      testMatch: 'rbac-security.spec.ts',
+      grep: /@mobile/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
         trace: 'off',
       },
     },
