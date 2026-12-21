@@ -34,3 +34,31 @@ npx vitest run --config tests/squads/qa-4/vitest.config.ts
 npm run lint
 npm run build:hml
 ```
+
+# Sprint 2 (Playwright E2E Caminhos Felizes + Contratos API PostgREST)
+
+## Escopo da Sprint 2 (GastroCore ERP v0.4.0)
+- **Camada E2E (`e2e/`):** Caminhos felizes do sistema inteiro (Backoffice + KDS) com autenticação via `auth.fixture.ts`, Page Object puro sem `expect` (`CheckoutPage.ts`), massa tipada (`checkout.mass.ts`), zero `page.waitForTimeout()` e uso estratégico de `test.fail()`.
+- **Camada API (`api/`):** Validação de contratos PostgREST (`/rest/v1/*`) das tabelas do schema v0.4.0 seguindo o ciclo **AAR (Arrange, Act, Assert, Teardown)** e asserções de contrato JSON.
+
+## Configuração Rápida (Após Clonar o Repositório)
+1. Copie o arquivo modelo para a raiz do projeto como `.env.local` (ignorado pelo Git):
+   ```bash
+   cp tests/squads/qa-4/.env.example .env.local
+   ```
+2. Preencha no `.env.local` as credenciais e chaves do ambiente **HML / Lab** fornecidas pela organização do projeto (nunca use dados de produção e nunca faça commit do `.env.local`).
+3. Execute a suíte diretamente (o `playwright.config.ts` carrega `.env.local` automaticamente em execução local e usa as variáveis de ambiente/Secrets quando executado no CI):
+   
+## Comandos Úteis
+```bash
+# Rodar a suite de teste
+npx playwright test --config tests/squads/qa-4/playwright.config.ts
+
+# Abrir o relatório HTML gerado
+npx playwright show-report playwright-report/qa-4
+
+# Validações obrigatórias antes do PR para staging
+npm run lint
+npm run build:hml
+```
+
