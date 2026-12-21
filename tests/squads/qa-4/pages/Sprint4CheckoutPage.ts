@@ -56,7 +56,7 @@ export class CheckoutPage {
     );
     this.thermalStationNav = page
       .locator(
-        'button:has-text("Temperatura RDC"), button:has-text("Termometria"), button:has-text("Auditoria de Perdas"), a:has-text("Temperatura RDC"), a:has-text("Termometria"), [data-testid*="thermal" i]',
+        'button:has-text("Temperatura RDC"), button:has-text("Termometria"), a:has-text("Temperatura RDC"), a:has-text("Termometria"), [data-testid*="thermal" i]',
       )
       .first();
     this.wasteStationNav = page

@@ -1,5 +1,5 @@
-import { test, expect } from '../fixtures/auth.fixture';
-import { CHECKOUT_MASS } from '../masses/checkout.mass';
+import { test, expect } from '../fixtures/sprint4-auth.fixture';
+import { CHECKOUT_MASS } from '../masses/sprint4-checkout.mass';
 
 test.describe('Sprint 4 — E2E Regressao: Backoffice (Estoque/PVPS/Cardapio) & KDS (RDC 216/Despensa)', () => {
   test('Gerente autenticado acessa Backoffice da unidade IND-01 (Estoque, Cardapio e Expedicao)', async ({

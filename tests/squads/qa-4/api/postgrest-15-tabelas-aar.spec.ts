@@ -1,6 +1,6 @@
-import { test, expect } from '../fixtures/auth.fixture';
-import { buildPostgRestHeaders } from '../helpers/env.helper';
-import { CHECKOUT_MASS } from '../masses/checkout.mass';
+import { test, expect } from '../fixtures/sprint4-auth.fixture';
+import { buildPostgRestHeaders } from '../helpers/sprint4-env.helper';
+import { CHECKOUT_MASS } from '../masses/sprint4-checkout.mass';
 
 test.describe('Sprint 4 — API PostgREST: Cobertura das 15 Tabelas (OpenAPI 3.1) & Padrao AAR', () => {
   test('GET nas 15 tabelas do schema v0.4.0 retorna HTTP 200 e array JSON valido', async ({

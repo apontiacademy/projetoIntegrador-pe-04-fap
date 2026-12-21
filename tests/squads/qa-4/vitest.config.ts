@@ -14,7 +14,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts'],
+    include: ['tests/squads/qa-4/unit/**/*.{test,spec}.ts', 'tests/squads/qa-4/api/**/*.test.ts'],
     environment: 'jsdom',
     globals: true,
     reporters: ['default'],

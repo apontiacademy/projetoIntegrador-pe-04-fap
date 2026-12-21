@@ -71,7 +71,7 @@ export default defineConfig({
     },
     {
       name: 'e2e-regressao-mobile-390x844',
-      testMatch: ['e2e/rbac-pin-responsividade.spec.ts'],
+      testMatch: ['e2e/*rbac-pin-responsividade.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 390, height: 844 },

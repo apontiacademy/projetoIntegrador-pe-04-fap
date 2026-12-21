@@ -1,72 +1,69 @@
-import { test as base, expect, APIRequestContext } from '@playwright/test';
-import {
-  buildPostgRestHeaders,
-  getQa4Config,
-  Qa4RuntimeConfig,
-} from '../helpers/env.helper';
+import { test as base, expect } from '@playwright/test';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { createSprint2Mass } from '../masses/checkout.mass';
 
-export interface Qa4Fixtures {
-  config: Qa4RuntimeConfig;
-  restContext: APIRequestContext;
-  restBaseUrl: string;
-  checkoutPage: CheckoutPage;
-  loginAsManager: () => Promise<void>;
-  loginAsChefPin: () => Promise<void>;
-  loginAsAttendantPin: () => Promise<void>;
+export interface AuthSessionCredentials {
+  managerEmail: string;
+  managerPassword: string;
+  chefPin: string;
 }
 
+export interface Qa4Fixtures {
+  checkoutPage: CheckoutPage;
+  authenticatedManagerPage: CheckoutPage;
+  authenticatedKdsPage: CheckoutPage;
+  credentials: AuthSessionCredentials;
+  mass: ReturnType<typeof createSprint2Mass>;
+}
+
+/**
+ * Lê credenciais e PINs exclusivamente de variáveis de ambiente locais/CI,
+ * sem embutir senhas, chaves ou PINs literais no código fonte.
+ */
+const readEnvCredentials = (): AuthSessionCredentials => {
+  return {
+    managerEmail: process.env.QA_MANAGER_EMAIL || '',
+    managerPassword: process.env.QA_MANAGER_PASSWORD || '',
+    chefPin: process.env.QA_CHEF_PIN || '',
+  };
+};
+
 export const test = base.extend<Qa4Fixtures>({
-  config: async ({}, use) => {
-    await use(getQa4Config());
+  credentials: async ({}, use) => {
+    await use(readEnvCredentials());
   },
 
-  restBaseUrl: async ({ config }, use) => {
-    expect(config.supabaseUrl, 'SUPABASE_URL deve estar configurada no ambiente').toBeTruthy();
-    await use(`${config.supabaseUrl}/rest/v1`);
-  },
-
-  restContext: async ({ playwright, config }, use) => {
-    expect(
-      config.supabaseAnonKey,
-      'SUPABASE_ANON_KEY deve estar configurada no ambiente',
-    ).toBeTruthy();
-    const ctx = await playwright.request.newContext({
-      extraHTTPHeaders: buildPostgRestHeaders(config.supabaseAnonKey),
-    });
-    await use(ctx);
-    await ctx.dispose();
+  mass: async ({}, use) => {
+    await use(createSprint2Mass());
   },
 
   checkoutPage: async ({ page }, use) => {
-    await use(new CheckoutPage(page));
+    const checkoutPage = new CheckoutPage(page);
+    await use(checkoutPage);
   },
 
-  loginAsManager: async ({ checkoutPage, config }, use) => {
-    await use(async () => {
-      await checkoutPage.openApp('/');
-      await checkoutPage.resetClientSession();
-      await checkoutPage.openApp('/');
-      await checkoutPage.loginWithEmail(config.managerEmail, config.managerPassword);
-    });
+  authenticatedManagerPage: async ({ page, credentials }, use) => {
+    test.skip(
+      !credentials.managerEmail || !credentials.managerPassword,
+      'Defina QA_MANAGER_EMAIL e QA_MANAGER_PASSWORD no .env.local (a partir de tests/squads/qa-4/.env.example) ou nos Secrets do CI'
+    );
+    const checkoutPage = new CheckoutPage(page);
+    await checkoutPage.loginWithEmail(credentials.managerEmail, credentials.managerPassword);
+    await expect(page.locator('body')).toBeVisible();
+    await use(checkoutPage);
+    await page.context().clearCookies();
   },
 
-  loginAsChefPin: async ({ checkoutPage, config }, use) => {
-    await use(async () => {
-      await checkoutPage.openApp(config.labBaseUrl);
-      await checkoutPage.resetClientSession();
-      await checkoutPage.openApp(config.labBaseUrl);
-      await checkoutPage.enterPin(config.chefPin);
-    });
-  },
-
-  loginAsAttendantPin: async ({ checkoutPage, config }, use) => {
-    await use(async () => {
-      await checkoutPage.openApp(config.labBaseUrl);
-      await checkoutPage.resetClientSession();
-      await checkoutPage.openApp(config.labBaseUrl);
-      await checkoutPage.enterPin(config.attendantPin);
-    });
+  authenticatedKdsPage: async ({ page, credentials }, use) => {
+    test.skip(
+      !credentials.chefPin,
+      'Defina QA_CHEF_PIN no .env.local (a partir de tests/squads/qa-4/.env.example) ou nos Secrets do CI'
+    );
+    const checkoutPage = new CheckoutPage(page);
+    await checkoutPage.loginWithPin(credentials.chefPin);
+    await expect(page.locator('body')).toBeVisible();
+    await use(checkoutPage);
+    await page.context().clearCookies();
   },
 });
 
