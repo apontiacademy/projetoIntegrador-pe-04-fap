@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/auth.fixture';
+import { test, expect } from '../fixtures/sprint3-auth.fixture';
 import { SPRINT3_MASS } from '../masses/sprint3.mass';
 
 test.describe('Sprint 3 — E2E: Isolamento Dual-Shell RBAC/PIN, Cooldown 60s, Escape e Mobile 390x844', () => {

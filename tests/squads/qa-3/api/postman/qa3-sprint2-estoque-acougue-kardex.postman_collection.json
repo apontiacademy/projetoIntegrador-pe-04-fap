@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "GastroCore QA-3 Sprint 2 | Estoque, Açougue e Kardex",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://jwieztnmxcylgpphpqeo.supabase.co",
+      "type": "string"
+    },
+    {
+      "key": "anon_key",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET ingredients",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/ingredients?select=id,unit_id,name,item_type,category,unit,current_stock,min_stock,unit_cost,supplier,brand,barcode,lot_number,expiration_date,status,allergens,location,batches,updated_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total e o status acompanha a paginação\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json()).to.have.length(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Colunas, tipos e nulabilidade da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string?\",\"name\":\"string\",\"item_type\":[\"alimento\",\"descartavel\",\"higiene\",\"utensilio\",\"equipamento\",\"?\"],\"category\":\"string\",\"unit\":[\"kg\",\"g\",\"l\",\"L\",\"ml\",\"un\",\"cx\",\"pct\",\"rolo\"],\"current_stock\":\"number\",\"min_stock\":\"number\",\"unit_cost\":\"number\",\"supplier\":\"string\",\"brand\":\"string?\",\"barcode\":\"string?\",\"lot_number\":\"string?\",\"expiration_date\":\"string?\",\"status\":[\"normal\",\"baixo\",\"vencendo\",\"vencido\",\"?\"],\"allergens\":\"array?\",\"location\":\"string?\",\"batches\":\"json?\",\"updated_at\":\"timestamp?\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records, \"é necessária uma amostra HML\").to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [name, kind] of Object.entries(fields)) {",
+              "      const value = record[name];",
+              "      if (Array.isArray(kind)) {",
+              "        if (value === null && kind.includes(\"?\")) continue;",
+              "        pm.expect(kind, name).to.include(value);",
+              "        continue;",
+              "      }",
+              "      if (kind.endsWith(\"?\") && value === null) continue;",
+              "      const type = kind.replace(/\\?$/, \"\");",
+              "      pm.expect(value, name + \" não pode ser nulo\").to.not.equal(null);",
+              "      if (type === \"array\") pm.expect(value, name).to.be.an(\"array\");",
+              "      else if (type === \"json\") pm.expect(typeof value, name).to.equal(\"object\");",
+              "      else if (type === \"timestamp\") { pm.expect(typeof value, name).to.equal(\"string\"); pm.expect(Number.isFinite(Date.parse(value)), name).to.equal(true); }",
+              "      else pm.expect(typeof value, name).to.equal(type);",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET ingredients com coluna inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/ingredients?select=id,coluna_inexistente_qa3&limit=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Coluna inexistente é recusada com 42703\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"42703\");",
+              "  pm.expect(pm.response.json().message).to.include(\"coluna_inexistente_qa3\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST ingredients com unit inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"qa3-s2-postman-ingredients\",\n  \"name\": \"APONTI QA-3 Postman\",\n  \"category\": \"carnes\",\n  \"unit\": \"tonelada\",\n  \"current_stock\": 1,\n  \"min_stock\": 1,\n  \"unit_cost\": 1,\n  \"supplier\": \"QA-3\"\n}"
+        },
+        "url": "{{base_url}}/rest/v1/ingredients"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"ingredients.unit=tonelada viola o CHECK (23514)\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"23514\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET stock_movements",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/stock_movements?select=id,ingredient_id,ingredient_name,batch_id,lot_number,brand,type,quantity,unit,unit_cost,total_cost,previous_stock,new_stock,reason,document_number,timestamp,user_name,created_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total e o status acompanha a paginação\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json()).to.have.length(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Colunas, tipos e nulabilidade da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"ingredient_id\":\"string\",\"ingredient_name\":\"string\",\"batch_id\":\"string?\",\"lot_number\":\"string?\",\"brand\":\"string?\",\"type\":[\"entrada\",\"saida\",\"perda\",\"ajuste\"],\"quantity\":\"number\",\"unit\":\"string\",\"unit_cost\":\"number?\",\"total_cost\":\"number?\",\"previous_stock\":\"number\",\"new_stock\":\"number\",\"reason\":\"string\",\"document_number\":\"string?\",\"timestamp\":\"string\",\"user_name\":\"string\",\"created_at\":\"timestamp?\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records, \"é necessária uma amostra HML\").to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [name, kind] of Object.entries(fields)) {",
+              "      const value = record[name];",
+              "      if (Array.isArray(kind)) {",
+              "        if (value === null && kind.includes(\"?\")) continue;",
+              "        pm.expect(kind, name).to.include(value);",
+              "        continue;",
+              "      }",
+              "      if (kind.endsWith(\"?\") && value === null) continue;",
+              "      const type = kind.replace(/\\?$/, \"\");",
+              "      pm.expect(value, name + \" não pode ser nulo\").to.not.equal(null);",
+              "      if (type === \"array\") pm.expect(value, name).to.be.an(\"array\");",
+              "      else if (type === \"json\") pm.expect(typeof value, name).to.equal(\"object\");",
+              "      else if (type === \"timestamp\") { pm.expect(typeof value, name).to.equal(\"string\"); pm.expect(Number.isFinite(Date.parse(value)), name).to.equal(true); }",
+              "      else pm.expect(typeof value, name).to.equal(type);",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET stock_movements com coluna inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/stock_movements?select=id,coluna_inexistente_qa3&limit=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Coluna inexistente é recusada com 42703\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"42703\");",
+              "  pm.expect(pm.response.json().message).to.include(\"coluna_inexistente_qa3\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST stock_movements com type inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"qa3-s2-postman-stock_movements\",\n  \"ingredient_id\": \"qa3-s2-postman\",\n  \"ingredient_name\": \"APONTI QA-3 Postman\",\n  \"type\": \"transferencia\",\n  \"quantity\": 1,\n  \"unit\": \"kg\",\n  \"previous_stock\": 2,\n  \"new_stock\": 1,\n  \"reason\": \"Contrato QA-3\",\n  \"timestamp\": \"01/01, 00:00\",\n  \"user_name\": \"QA-3\"\n}"
+        },
+        "url": "{{base_url}}/rest/v1/stock_movements"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"stock_movements.type=transferencia viola o CHECK (23514)\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"23514\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET protein_processing_logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "count=exact"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/protein_processing_logs?select=id,unit_id,unit_name,date_str,month_ref,category,ingredient_id,item_name,supplier,lot_number,gross_weight_kg,thawed_weight_kg,trim_loss_kg,reject_loss_kg,net_weight_kg,total_loss_kg,loss_percent,actual_correction_factor,max_allowed_loss_percent,status,operator_name,notes,created_at&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP de leitura e JSON\", () => {",
+              "  pm.expect([200, 206]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/^application\\/json\\b/i);",
+              "});",
+              "pm.test(\"Prefer count=exact inclui o total e o status acompanha a paginação\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Range\")).to.match(/\\/\\d+$/);",
+              "  const total = Number(pm.response.headers.get(\"Content-Range\").split(\"/\")[1]);",
+              "  pm.expect(pm.response.code).to.equal(total > 5 ? 206 : 200);",
+              "  pm.expect(pm.response.json()).to.have.length(Math.min(total, 5));",
+              "});",
+              "pm.test(\"Colunas, tipos e nulabilidade da amostra do Lab\", () => {",
+              "  const fields = {\"id\":\"string\",\"unit_id\":\"string?\",\"unit_name\":\"string\",\"date_str\":\"string\",\"month_ref\":\"string\",\"category\":[\"bovino\",\"aves\",\"suino\",\"peixe\",\"embutidos\",\"miudos\"],\"ingredient_id\":\"string?\",\"item_name\":\"string\",\"supplier\":\"string?\",\"lot_number\":\"string?\",\"gross_weight_kg\":\"number\",\"thawed_weight_kg\":\"number?\",\"trim_loss_kg\":\"number\",\"reject_loss_kg\":\"number\",\"net_weight_kg\":\"number\",\"total_loss_kg\":\"number\",\"loss_percent\":\"number\",\"actual_correction_factor\":\"number\",\"max_allowed_loss_percent\":\"number\",\"status\":[\"dentro_da_meta\",\"acima_do_limite\"],\"operator_name\":\"string\",\"notes\":\"string?\",\"created_at\":\"timestamp?\"};",
+              "  const records = pm.response.json();",
+              "  pm.expect(records, \"é necessária uma amostra HML\").to.be.an(\"array\").that.is.not.empty;",
+              "  for (const record of records) {",
+              "    pm.expect(Object.keys(record).sort()).to.eql(Object.keys(fields).sort());",
+              "    for (const [name, kind] of Object.entries(fields)) {",
+              "      const value = record[name];",
+              "      if (Array.isArray(kind)) {",
+              "        if (value === null && kind.includes(\"?\")) continue;",
+              "        pm.expect(kind, name).to.include(value);",
+              "        continue;",
+              "      }",
+              "      if (kind.endsWith(\"?\") && value === null) continue;",
+              "      const type = kind.replace(/\\?$/, \"\");",
+              "      pm.expect(value, name + \" não pode ser nulo\").to.not.equal(null);",
+              "      if (type === \"array\") pm.expect(value, name).to.be.an(\"array\");",
+              "      else if (type === \"json\") pm.expect(typeof value, name).to.equal(\"object\");",
+              "      else if (type === \"timestamp\") { pm.expect(typeof value, name).to.equal(\"string\"); pm.expect(Number.isFinite(Date.parse(value)), name).to.equal(true); }",
+              "      else pm.expect(typeof value, name).to.equal(type);",
+              "    }",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET protein_processing_logs com coluna inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/protein_processing_logs?select=id,coluna_inexistente_qa3&limit=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Coluna inexistente é recusada com 42703\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"42703\");",
+              "  pm.expect(pm.response.json().message).to.include(\"coluna_inexistente_qa3\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST protein_processing_logs com category inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"qa3-s2-postman-protein_processing_logs\",\n  \"unit_name\": \"QA-3\",\n  \"date_str\": \"2099-12-31\",\n  \"month_ref\": \"2099-12\",\n  \"category\": \"vegetal\",\n  \"item_name\": \"APONTI QA-3 Postman\",\n  \"gross_weight_kg\": 10,\n  \"trim_loss_kg\": 1,\n  \"reject_loss_kg\": 0,\n  \"net_weight_kg\": 9,\n  \"total_loss_kg\": 1,\n  \"loss_percent\": 10,\n  \"actual_correction_factor\": 1.11,\n  \"max_allowed_loss_percent\": 15,\n  \"status\": \"dentro_da_meta\",\n  \"operator_name\": \"QA-3\"\n}"
+        },
+        "url": "{{base_url}}/rest/v1/protein_processing_logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"protein_processing_logs.category=vegetal viola o CHECK (23514)\", () => {",
+              "  pm.expect(pm.response.code).to.equal(400);",
+              "  pm.expect(pm.response.json().code).to.equal(\"23514\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE ingredients (limpeza do registro sintético)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/ingredients?id=eq.qa3-s2-postman-ingredients"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Limpeza concluída (204)\", () => pm.expect(pm.response.code).to.equal(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE stock_movements (limpeza do registro sintético)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/stock_movements?id=eq.qa3-s2-postman-stock_movements"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Limpeza concluída (204)\", () => pm.expect(pm.response.code).to.equal(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE protein_processing_logs (limpeza do registro sintético)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{anon_key}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rest/v1/protein_processing_logs?id=eq.qa3-s2-postman-protein_processing_logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Limpeza concluída (204)\", () => pm.expect(pm.response.code).to.equal(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

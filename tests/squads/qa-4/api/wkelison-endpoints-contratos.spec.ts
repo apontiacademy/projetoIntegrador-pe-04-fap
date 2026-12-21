@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/auth.fixture';
+import { test, expect } from '../fixtures/sprint3-auth.fixture';
 import { buildPostgRestHeaders } from '../helpers/env.helper';
 
 test.describe('Sprint 3 (QA-4 / Wkelison) — Mapeamento de Endpoints, Contratos CRUD e Negativos', () => {

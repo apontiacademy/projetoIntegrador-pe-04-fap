@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/auth.fixture';
+import { test, expect } from '../fixtures/sprint3-auth.fixture';
 import { buildPostgRestHeaders } from '../helpers/env.helper';
 import { SPRINT3_MASS } from '../masses/sprint3.mass';
 

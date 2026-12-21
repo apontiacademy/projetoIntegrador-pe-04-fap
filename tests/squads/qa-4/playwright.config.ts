@@ -17,9 +17,11 @@ for (const envFile of ['.env.local', '.env']) {
       const eqIndex = trimmed.indexOf('=');
       if (eqIndex > 0) {
         const key = trimmed.slice(0, eqIndex).trim();
-        const rawVal = trimmed.slice(eqIndex + 1).trim();
-        const value = rawVal.replace(/^['"]|['"]$/g, '');
-        if (value) {
+        const value = trimmed
+          .slice(eqIndex + 1)
+          .trim()
+          .replace(/^['"]|['"]$/g, '');
+        if (value && !process.env[key]) {
           process.env[key] = value;
         }
       }
@@ -44,7 +46,7 @@ export default defineConfig({
   },
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'playwright-report/qa-4-sprint3', open: 'never' }],
+    ['html', { outputFolder: 'playwright-report/qa-4-sprint4', open: 'never' }],
   ],
   use: {
     baseURL,
@@ -56,11 +58,11 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'api-sprint3-negativos-contratos',
+      name: 'api-postgrest-15-tabelas',
       testMatch: ['api/**/*.spec.ts'],
     },
     {
-      name: 'e2e-sprint3-rbac-pin-rdc216',
+      name: 'e2e-regressao-desktop',
       testMatch: ['e2e/**/*.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
@@ -68,7 +70,7 @@ export default defineConfig({
       },
     },
     {
-      name: 'e2e-sprint3-mobile-390x844',
+      name: 'e2e-regressao-mobile-390x844',
       testMatch: ['e2e/rbac-pin-responsividade.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],

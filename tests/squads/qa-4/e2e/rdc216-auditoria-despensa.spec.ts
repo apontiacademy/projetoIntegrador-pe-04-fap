@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/auth.fixture';
+import { test, expect } from '../fixtures/sprint3-auth.fixture';
 import { SPRINT3_MASS } from '../masses/sprint3.mass';
 
 test.describe('Sprint 3 — E2E: Termometria RDC 216 (4 C vs 8 C), Fila KDS, Despensa e Trava de Auditoria', () => {
