@@ -138,3 +138,5 @@ test.describe('pesagem e termometria do KDS', () => {
     });
   });
 });
+
+import './jacqueline-kds';
