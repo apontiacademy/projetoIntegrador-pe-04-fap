@@ -24,12 +24,10 @@ import {
   isExpired,
 } from '../../../../src/domain/stockRules';
 
-const BASE_URL =
-  process.env.BASE_URL || 'http://127.0.0.1:3000';
-
+// Usa o baseURL do playwright.config.ts (Lab/HML via QA3_WEB_URL), igual no local e no CI.
 test.describe('QA-3 | Compras e Requisicao D-1', () => {
  test.beforeEach(async ({ page }) => {
-  await page.goto(BASE_URL);
+  await page.goto('/');
 
   await page.getByRole('button', { name: /Rafael Costa/i }).click();
   await page.getByRole('button', { name: /Estoque/i }).first().click();
