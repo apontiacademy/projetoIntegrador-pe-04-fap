@@ -13,7 +13,7 @@ export class KdsAndThermalPage {
   constructor(page: Page) {
     this.page = page;
     this.thermalStationNav = page
-      .locator('button:has-text("Termometria"), a:has-text("Termometria"), [data-testid*="thermal" i]')
+      .locator('button:has-text("Temperatura RDC"), button:has-text("Termometria"), a:has-text("Termometria"), [data-testid*="thermal" i]')
       .first();
     this.wasteStationNav = page
       .locator('button:has-text("Balança"), button:has-text("Balanca"), a:has-text("Balança")')
@@ -22,13 +22,13 @@ export class KdsAndThermalPage {
       .locator('button:has-text("Despensa"), a:has-text("Despensa"), [data-testid*="pantry" i]')
       .first();
     this.equipmentInput = page
-      .locator('select[name*="equipment" i], input[name*="equipment" i], input[placeholder*="equipamento" i], input[placeholder*="câmara" i]')
+      .locator('select, select[name*="equipment" i], input[name*="equipment" i], input[placeholder*="equipamento" i], input[placeholder*="câmara" i]')
       .first();
     this.temperatureInput = page
       .locator('input[name*="temperature" i], input[type="number"], input[placeholder*="temperatura" i], input[placeholder*="°C" i]')
       .first();
     this.saveTemperatureButton = page
-      .locator('button:has-text("Registrar"), button:has-text("Salvar"), button[type="submit"]')
+      .locator('button:has-text("Gravar Registro"), button:has-text("Registrar"), button:has-text("Salvar"), button[type="submit"]')
       .first();
     this.bodyLocator = page.locator('body');
   }
