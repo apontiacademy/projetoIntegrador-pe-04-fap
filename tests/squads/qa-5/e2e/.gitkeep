@@ -1,0 +1,9 @@
+tests/squads/qa-5/
+├── playwright.config.ts          ← o mesmo da Sprint 2
+├── vitest.config.ts              ← Sprint 1
+├── gherkin/
+├── unit/
+└── e2e/
+    ├── negative-rdc216.spec.ts   ← Sprint 3
+    ├── rbac-security.spec.ts     ← Sprint 3
+    └── mobile-layout.spec.ts     ← Sprint 3 (nome sugerido)
