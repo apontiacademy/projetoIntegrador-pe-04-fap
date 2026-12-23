@@ -1,6 +1,6 @@
 # Cobertura de testes Unit e API — QA-5, Sprint 4 (item 3)
 
-Responsável: Anthony · Medição em 20/12/2026 sobre a `staging` (commit `496aef1`) · Ambiente de API: HML (`jwieztnmxcylgpphpqeo`)
+Responsável: Anthony · Medição em 20/12/2026 sobre a `staging` (commit `496aef1`), revalidada em 22/12 sobre a `sprint-4/qa-5/ci-gate-relatorio-final` (`58715e4`, com o `src/` idêntico) · Ambiente de API: HML (`jwieztnmxcylgpphpqeo`)
 
 Este documento alimenta o `RELATORIO_QUALIDADE.md` (Integrante 5) e o CI Gate (Integrante 2). Ele traz:
 - a cobertura por módulo;
@@ -189,7 +189,7 @@ A severidade é uma proposta e quem decide é a QA Leader.
 
 | ID | Módulo | Título | Severidade | Passos | Esperado × Obtido | Evidência | Spec que cobre |
 |---|---|---|---|---|---|---|---|
-| QA5-ANT-01 | Segurança / API | A chave pública (`anon`) lê e grava as 15 tabelas; a `app_users` expõe `pin` e `password_hash` | **Crítica** | `GET /rest/v1/app_users?select=pin,password_hash&limit=0` com a chave `anon` que vai para o navegador | Esperado 401/403 × obtido **200** (o controle com coluna inexistente dá 400) | `supabase/schema.sql:313-355` (as 15 políticas são `FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)`; a escrita vem dessa política e não foi testada nesta entrega); a chave `anon` fica no código (`src/services/supabaseClient.ts:10`); consulta no HML em 20/12 sem leitura de dados | `api/anthony-seguranca-api/exposicao-app-users.spec.mjs` |
+| QA5-ANT-01 | Segurança / API | A chave pública (`anon`) lê e grava as 15 tabelas; a `app_users` expõe `pin` e `password_hash` | **Crítica** | `GET /rest/v1/app_users?select=pin,password_hash&limit=0` com a chave `anon` que vai para o navegador | Esperado 401/403 × obtido **200** (o controle com coluna inexistente dá 400) | `supabase/schema.sql:320-362` (as 15 políticas são `FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)`; a escrita vem dessa política e não foi testada nesta entrega); a chave `anon` fica no código (`src/services/supabaseClient.ts:10`); consulta no HML em 20/12 sem leitura de dados | `api/anthony-seguranca-api/exposicao-app-users.spec.mjs` |
 | QA5-ANT-02 | Autenticação | Usuário do banco sem `password_hash` entra com qualquer senha | Alta | Login por e-mail de um usuário da `app_users` com `password_hash` nulo, digitando uma senha qualquer | Esperado: recusa × obtido: login aceito | `src/services/authService.ts:77` | `unit/anthony-cobertura-unit/login-email.test.ts` [RISCO] |
 | QA5-ANT-03 | Autenticação | Senha gravada em texto puro na coluna `password_hash` e comparada no navegador | Alta | Cadastrar um usuário e ver o que é enviado ao banco | Esperado: hash, comparado no servidor × obtido: a senha original. Somado ao ANT-01, qualquer pessoa lê as senhas | `src/services/authService.ts:221` e `:77` | `login-email.test.ts` [RISCO] |
 | QA5-ANT-04 | Autorização | E-mail com "cesic" vira Master Admin | Alta | Usuário da `app_users` com e-mail contendo "cesic" faz login | Esperado: só contas autorizadas pelo Tech Lead × obtido: `isMasterAdmin` verdadeiro e acesso ao painel SaaS. Somado ao ANT-01 (a chave `anon` grava na `app_users`), permite escalar privilégio | `src/services/authService.ts:88` | `login-email.test.ts` [RISCO] |
