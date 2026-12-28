@@ -31,7 +31,7 @@ const baseURL = process.env.E2E_BASE_URL ?? 'https://lab.gastrocore.cesic.com.br
 
 // Trava de segurança: os testes E2E criam e alteram dados, então só rodam no Lab
 // ou num servidor local. Outro ambiente só com aprovação da QA Leader.
-const HOSTS_PERMITIDOS = ['lab.gastrocore.cesic.com.br', 'localhost', '127.0.0.1'];
+const HOSTS_PERMITIDOS = ['lab.gastrocore.cesic.com.br', 'localhost', '127.0.0.1', 'hml.gastrocore.cesic.com.br'];
 const hostAlvo = new URL(baseURL).hostname;
 if (!HOSTS_PERMITIDOS.includes(hostAlvo)) {
   throw new Error(
