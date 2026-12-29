@@ -95,8 +95,14 @@ const selecionarCardapioComInsumos = async (
   const preview = dialog.getByText(
     /Insumos Calculados \(Peso Bruto c\/ FC\):/,
   );
+  const criarBtn = dialog.getByRole('button', { name: 'Criar Requisição D-1' });
 
-  const opcoes = await selecaoCardapio.locator('option').evaluateAll(
+  // Aguarda hidratacao dos cardapios persistidos do HML quando disponiveis
+  await expect
+    .poll(() => selecaoCardapio.locator('option').count(), { timeout: 10_000 })
+    .toBeGreaterThan(0);
+
+  const opcoesRaw = await selecaoCardapio.locator('option').evaluateAll(
     (elementos) =>
       (elementos as HTMLOptionElement[])
         .map(({ value, textContent }) => ({
@@ -105,6 +111,14 @@ const selecionarCardapioComInsumos = async (
         }))
         .filter(({ valor }) => valor),
   );
+
+  const score = (o: { valor: string; descricao: string }) =>
+    (o.valor.startsWith('sim-plan-') ? 2 : 0) +
+    (o.descricao.includes('Almoço') ? 1 : 0);
+
+  const opcoes = [...opcoesRaw]
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 40);
 
   for (const { valor, descricao } of opcoes) {
     await selecaoCardapio.selectOption(valor);
@@ -125,7 +139,9 @@ const selecionarCardapioComInsumos = async (
 
     const dataCardapio = descricao.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
 
-    if (quantidadeInsumos > 0 && dataCardapio) return dataCardapio;
+    if (quantidadeInsumos > 0 && dataCardapio && (await criarBtn.isEnabled())) {
+      return dataCardapio;
+    }
   }
 
   throw new Error('Nenhum cardápio com insumos calculados foi encontrado.');

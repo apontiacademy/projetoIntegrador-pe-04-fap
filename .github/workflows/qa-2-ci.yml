@@ -1,0 +1,55 @@
+name: QA-2 CI (Vitest + API + E2E)
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - 'tests/squads/qa-2/**'
+      - '.github/workflows/qa-2-ci.yml'
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa2-testes:
+    name: QA-2 (Unit + API + E2E)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      LAB_BASE_URL: ${{ vars.LAB_BASE_URL || 'https://lab.gastrocore.cesic.com.br' }}
+
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: 1. Testes unitarios (Vitest)
+        run: npx vitest run --config tests/squads/qa-2/vitest.config.ts
+
+      - name: Instalar o navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: 2. Testes de API e E2E (Playwright)
+        run: npx playwright test --config tests/squads/qa-2/playwright.config.ts
+
+      - name: Guardar relatorio e evidencias (trace/video)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-2-playwright-evidencias
+          path: |
+            test-results
+            tests/squads/qa-2/test-results
+          retention-days: 14
+          if-no-files-found: ignore
