@@ -1,0 +1,94 @@
+name: QA-3 CI Gate (Vitest + API Supabase + Playwright E2E)
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - 'tests/squads/qa-3/**'
+      - '.github/workflows/qa-3-ci.yml'
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-3-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa3-piramide:
+    name: QA-3 Piramide de Testes (Unit + API + E2E)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      CI: 'true'
+      VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true'
+      QA3_WEB_URL: ${{ vars.QA3_WEB_URL || 'https://lab.gastrocore.cesic.com.br' }}
+      QA3_API_KEY: ${{ secrets.QA3_API_KEY || secrets.SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+      # PINs: usa o Secret quando existir; senão, o PIN do usuário sintético do Lab
+      # definido em src/data/defaultUsers.ts (dados fictícios, nunca PRD).
+      QA3_ADMIN_PIN: ${{ secrets.QA3_ADMIN_PIN || '7100' }}
+      QA3_MANAGER_PIN: ${{ secrets.QA3_MANAGER_PIN || '7200' }}
+      QA3_NUTRI_PIN: ${{ secrets.QA3_NUTRI_PIN || '7300' }}
+      QA3_STOCK_PIN: ${{ secrets.QA3_STOCK_PIN || '7400' }}
+      QA3_FINANCE_PIN: ${{ secrets.QA3_FINANCE_PIN || '7500' }}
+      QA3_COOK_PIN: ${{ secrets.QA3_COOK_PIN || '8100' }}
+      QA3_SCALE_PIN: ${{ secrets.QA3_SCALE_PIN || '8200' }}
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Chave anon HML (Secret ou fallback publico do app)
+        run: |
+          if [ -z "$QA3_API_KEY" ]; then
+            key=$(grep -oE "eyJ[A-Za-z0-9._-]+" src/services/supabaseClient.ts | head -1)
+            if [ -z "$key" ]; then
+              echo "::error::QA3_API_KEY ausente e fallback nao encontrado em src/services/supabaseClient.ts"
+              exit 1
+            fi
+            echo "::add-mask::$key"
+            echo "QA3_API_KEY=$key" >> "$GITHUB_ENV"
+            echo "Usando a chave anon publica de HML do app (sem Secret QA3_API_KEY)."
+          else
+            echo "Usando o Secret QA3_API_KEY."
+          fi
+
+      - name: 1. Camada Unitaria (Vitest — Squad QA-3)
+        run: npx vitest run --config tests/squads/qa-3/vitest.config.ts
+
+      - name: Instalar navegador Chromium (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: 2. Camada API (Contratos Supabase HML/Lab)
+        env:
+          QA3_LAYER: api
+        run: npx playwright test --config tests/squads/qa-3/playwright.config.ts --project=api
+
+      - name: 3. Camada E2E (Backoffice, KDS, RDC 216, RBAC e Mobile)
+        if: ${{ !cancelled() }}
+        env:
+          QA3_LAYER: e2e
+        run: npx playwright test --config tests/squads/qa-3/playwright.config.ts --project=e2e
+
+      - name: Upload Relatorio HTML & Evidencias (Trace/Video/Screenshot)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-3-playwright-evidencias
+          path: |
+            playwright-report/qa-3
+            test-results/qa-3
+          retention-days: 14
+          if-no-files-found: warn
