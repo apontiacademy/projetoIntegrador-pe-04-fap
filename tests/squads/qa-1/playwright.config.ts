@@ -18,8 +18,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: './playwright-report', open: 'never' }]],
   use: {
     // Gravados também quando o teste passa: são as evidências da entrega.
-    trace: 'on',
-    video: 'on',
+    trace: 'on-first-retry',
+    video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
