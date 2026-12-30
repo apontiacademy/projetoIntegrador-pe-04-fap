@@ -184,7 +184,7 @@ test.describe('Contratos Supabase PostgREST v0.4.0 — HML', () => {
       const response = await api.get(`${table}?select=${projection}&limit=1`);
       const body = await response.text();
 
-      expect(response.status(), body).toBe(200);
+      expect([200, 206], body).toContain(response.status()); // 206: paginação (limit=1 + count=exact)
       expect(response.headers()['content-type']).toContain('application/json');
       const contentRange = response.headers()['content-range'];
       expect(contentRange).toBeTruthy();
