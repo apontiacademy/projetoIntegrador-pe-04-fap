@@ -1,10 +1,15 @@
 # APONTI - RESIDÊNCIA EM TESTE DE SOFTWARE | QA-5 <br> RELATÓRIO INDIVIDUAL - PROJETO GASTROCORE ERP
 
 ## IDENTIFICAÇÃO
-- **Nome:**	Paulo Henrique da Luz | **GitHub:** [paulohluzz](https://github.com/paulohluzz)
-- **Área de atuação:** Testes e Qualidade de Software
-- **Projeto:** GastroCore – Projeto Integrador FAP 2026
-- **Squad:** QA-5
+
+| Informação | Descrição |
+|---|---|
+| **Nome:** |	Paulo Henrique da Luz | 
+| **GitHub:** | [paulohluzz](https://github.com/paulohluzz) |
+| **Área de atuação:** | Testes e Qualidade de Software |
+| **Projeto:** | GastroCore – Projeto Integrador FAP 2026 |
+| **Squad:** | QA-5 |
+
 ---
 
 ## 1. Sprint 1 – Testes unitários e cenários Gherkin
