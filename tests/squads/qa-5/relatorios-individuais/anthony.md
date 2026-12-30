@@ -1,12 +1,16 @@
 # APONTI - RESIDÊNCIA EM TESTE DE SOFTWARE | QA-5 <br> RELATÓRIO INDIVIDUAL - PROJETO GASTROCORE ERP
 
 ## IDENTIFICAÇÃO
-- **Nome:**	Anthony | **GitHub:** [anthony-ricardox](https://github.com/anthony-ricardox)
-- **Área de atuação:**	Qualidade de Software: testes unitários, E2E, de API e de segurança 
-- **Projeto:** GastroCore – Projeto Integrador FAP 2026
-- **Squad:** QA-5, com a QA Leader Carla
-- **Período:** Período Sprint 1 (entrega em 29/11/2026) a Sprint 4 (merge em 28/12/2026)
-- **Data do relatório:** 29/12/2026, com todas as suítes reexecutadas nesse dia
+
+| Informação | Descrição |
+|---|---|
+| **Nome:**	| Anthony Ricardo |
+| **GitHub:** | [anthony-ricardox](https://github.com/anthony-ricardox) |
+| **Área de atuação:** | Qualidade de Software: testes unitários, E2E, de API e de segurança |
+| **Projeto:** | GastroCore – Projeto Integrador FAP 2026 |
+| **Squad:** | QA-5, com a QA Leader Carla |
+| **Período:** | Período Sprint 1 (entrega em 29/11/2026) a Sprint 4 (merge em 28/12/2026) |
+| **Data do relatório:** | 29/12/2026, com todas as suítes reexecutadas nesse dia |
 
 ## 1. Resumo executivo
 ### Conclusão:
