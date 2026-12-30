@@ -223,7 +223,7 @@ export default defineConfig({
       // Minha parte da Sprint 3 (Carla): isolamento por PIN, cooldown e bloqueio de Master Admin.
       name: 'e2e-carla-pins-cooldown-admin',
       testDir: './e2e/carla-pins-cooldown-admin-e2e',
-      testMatch: 'rbac-security.spec.ts',
+      testMatch: 'carla-rbac-security.spec.ts',
       grep: /^(?!.*@mobile)/,
       use: {
         ...devices['Desktop Chrome'],
@@ -234,7 +234,7 @@ export default defineConfig({
       // Mesmos testes de RBAC, somente os cenarios marcados @mobile em viewport 390x844.
       name: 'e2e-carla-pins-cooldown-admin-mobile',
       testDir: './e2e/carla-pins-cooldown-admin-e2e',
-      testMatch: 'rbac-security.spec.ts',
+      testMatch: 'carla-rbac-security.spec.ts',
       grep: /@mobile/,
       use: {
         ...devices['Desktop Chrome'],
