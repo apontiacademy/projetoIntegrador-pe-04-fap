@@ -3,6 +3,8 @@
 ## IDENTIFICAÇÃO
 - **Nome:** Kalleby Esdras Aguiar de Lima
 - **Área de atuação:** Quality Assurance (QA) — Testes Unitários, E2E (Playwright/TypeScript), Testes Negativos (RDC 216) e CI/CD (GitHub Actions)
+- **Projeto:** GastroCore – Projeto Integrador FAP 2026
+- **Squad:** QA-5
 - **Ambientes:** lab.gastrocore.cesic.com.br e hml.gastrocore.cesic.com.br
 
 ## SPRINT 1 – INTEGRANTE 5 (RDC 216 E MARGEM)
