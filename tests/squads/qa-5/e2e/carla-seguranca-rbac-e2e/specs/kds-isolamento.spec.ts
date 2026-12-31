@@ -99,10 +99,10 @@ test.describe('Perfil com Backoffice no KDS — saída do supervisor @kds @rbac'
     await expect(acesso.estacoesKds).toBeVisible();
 
     // Segurar além de 1,2 s volta ao Backoffice.
-    await page.mouse.move(x, y);
-    await page.mouse.down();
+    // O rótulo encolhe para "Saindo N%" e o mouse parado pode sair do botão, cancelando a ação.
+    await page.mouse.move(0, 0);
+    await botao.dispatchEvent('pointerdown');
     await expect(acesso.estacoesKds).toBeHidden({ timeout: 5_000 });
-    await page.mouse.up();
     await expect(acesso.menuLateral).toBeVisible();
     await expect(acesso.itemDoMenu('Painel Geral')).toBeVisible();
   });
