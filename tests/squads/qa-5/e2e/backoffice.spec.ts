@@ -30,6 +30,7 @@ test.describe('Sprint 2 — Backoffice Admin Lab', () => {
     await expect(page.getByText(titulo, { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Cardápio & Compras', exact: true }).click();
+    await page.getByRole('button', { name: /^Explosão \(/ }).click();
     await expect(
       page.getByRole('heading', { name: 'Explosão de Insumos & Requisição Semanal (FC x PAX)' })
     ).toBeVisible();
@@ -37,7 +38,7 @@ test.describe('Sprint 2 — Backoffice Admin Lab', () => {
 
   test('cria, libera e registra devolução de uma Requisição D-1 no Kardex', async ({ page }) => {
     const justificativa = `QA5 D-1 happy path ${Date.now()}`;
-    await page.getByRole('button', { name: 'Estoque & PVPS', exact: true }).click();
+    await page.getByRole('navigation').getByRole('button', { name: /^Estoque & PVPS/ }).click();
     await page.getByRole('button', { name: /^Requisições D-1 \(/ }).click();
     await page.getByRole('button', { name: 'Transferência / Compra', exact: true }).click();
 
@@ -68,7 +69,7 @@ test.describe('Sprint 2 — Backoffice Admin Lab', () => {
 
   test('registra beneficiamento de proteína no Açougue', async ({ page }) => {
     const corte = `QA5 Beneficiamento ${Date.now()}`;
-    await page.getByRole('button', { name: 'Estoque & PVPS', exact: true }).click();
+    await page.getByRole('navigation').getByRole('button', { name: /^Estoque & PVPS/ }).click();
     await page.getByRole('button', { name: /^Açougue \/ Proteínas \(/ }).click();
     await page.getByRole('button', { name: 'Registrar Beneficiamento', exact: true }).click();
 
@@ -101,7 +102,7 @@ test.describe('Sprint 2 — Backoffice Admin Lab', () => {
         </infNFe></NFe>
       </nfeProc>`;
 
-    await page.getByRole('button', { name: 'Estoque & PVPS', exact: true }).click();
+    await page.getByRole('navigation').getByRole('button', { name: /^Estoque & PVPS/ }).click();
     await page.getByRole('button', { name: 'Importar', exact: true }).click();
 
     const modal = page.getByRole('dialog', { name: 'Importação de insumos & XML NF-e' });

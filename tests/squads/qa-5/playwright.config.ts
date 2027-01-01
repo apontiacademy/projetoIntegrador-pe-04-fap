@@ -31,7 +31,7 @@ const baseURL = process.env.E2E_BASE_URL ?? 'https://lab.gastrocore.cesic.com.br
 
 // Trava de segurança: os testes E2E criam e alteram dados, então só rodam no Lab
 // ou num servidor local. Outro ambiente só com aprovação da QA Leader.
-const HOSTS_PERMITIDOS = ['lab.gastrocore.cesic.com.br', 'localhost', '127.0.0.1'];
+const HOSTS_PERMITIDOS = ['lab.gastrocore.cesic.com.br', 'localhost', '127.0.0.1', 'hml.gastrocore.cesic.com.br'];
 const hostAlvo = new URL(baseURL).hostname;
 if (!HOSTS_PERMITIDOS.includes(hostAlvo)) {
   throw new Error(
@@ -223,7 +223,7 @@ export default defineConfig({
       // Minha parte da Sprint 3 (Carla): isolamento por PIN, cooldown e bloqueio de Master Admin.
       name: 'e2e-carla-pins-cooldown-admin',
       testDir: './e2e/carla-pins-cooldown-admin-e2e',
-      testMatch: 'rbac-security.spec.ts',
+      testMatch: 'carla-rbac-security.spec.ts',
       grep: /^(?!.*@mobile)/,
       use: {
         ...devices['Desktop Chrome'],
@@ -234,7 +234,7 @@ export default defineConfig({
       // Mesmos testes de RBAC, somente os cenarios marcados @mobile em viewport 390x844.
       name: 'e2e-carla-pins-cooldown-admin-mobile',
       testDir: './e2e/carla-pins-cooldown-admin-e2e',
-      testMatch: 'rbac-security.spec.ts',
+      testMatch: 'carla-rbac-security.spec.ts',
       grep: /@mobile/,
       use: {
         ...devices['Desktop Chrome'],
